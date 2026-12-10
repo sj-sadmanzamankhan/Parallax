@@ -3,19 +3,19 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Aperture,
   AudioLines,
   Check,
   CheckCircle2,
   ClipboardCopy,
   Database,
-  Eye,
   FileAudio,
+  FilePlus2,
   History,
   ImagePlus,
   Layers,
   Mic,
   Play,
-  Sparkles,
   Square,
   Trash2,
   Upload,
@@ -43,25 +43,28 @@ Visual Rules:
 - Deep blue gradient must cleanly mask lower-edge foot/leg crops.
 - High text contrast on light sky backgrounds.`;
 
-function severityStyles(severity: AuditSeverity) {
+function severityTokens(severity: AuditSeverity) {
   switch (severity) {
     case "PASS":
       return {
-        badge: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
-        dot: "bg-emerald-400",
-        icon: <CheckCircle2 className="h-4 w-4 text-emerald-400" />,
+        badge:
+          "border-[var(--status-pass)]/35 bg-[var(--status-pass)]/10 text-[#6ee787]",
+        dot: "bg-[var(--status-pass)]",
+        icon: <CheckCircle2 className="h-3.5 w-3.5 text-[#6ee787]" />,
       };
     case "FAIL":
       return {
-        badge: "bg-rose-500/10 text-rose-300 border-rose-500/30",
-        dot: "bg-rose-400",
-        icon: <XCircle className="h-4 w-4 text-rose-400" />,
+        badge:
+          "border-[var(--status-fail)]/35 bg-[var(--status-fail)]/10 text-[#ff7b72]",
+        dot: "bg-[var(--status-fail)]",
+        icon: <XCircle className="h-3.5 w-3.5 text-[#ff7b72]" />,
       };
     default:
       return {
-        badge: "bg-amber-500/10 text-amber-300 border-amber-500/30",
-        dot: "bg-amber-400",
-        icon: <AlertTriangle className="h-4 w-4 text-amber-400" />,
+        badge:
+          "border-[var(--status-flag)]/35 bg-[var(--status-flag)]/10 text-[#e3b341]",
+        dot: "bg-[var(--status-flag)]",
+        icon: <AlertTriangle className="h-3.5 w-3.5 text-[#e3b341]" />,
       };
   }
 }
@@ -283,7 +286,7 @@ export default function ParallaxStudio() {
       }, 1000);
     } catch {
       setErrorMsg(
-        "Microphone permission denied or unavailable. You can also upload an .mp3/.wav voice note."
+        "Microphone permission denied or unavailable. Upload an .mp3 or .wav file instead."
       );
     }
   };
@@ -312,11 +315,11 @@ export default function ParallaxStudio() {
   const runAudit = async () => {
     setErrorMsg(null);
     if (images.length === 0) {
-      setErrorMsg("Upload at least 1 creative image (or click Load Sample Frame).");
+      setErrorMsg("Attach at least 1 creative image or load the defect sample.");
       return;
     }
     if (!briefText.trim() && !audioPayload) {
-      setErrorMsg("Enter a written brief or record a voice note.");
+      setErrorMsg("Enter a written brief or record a spoken voice override.");
       return;
     }
 
@@ -341,12 +344,14 @@ export default function ParallaxStudio() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Audit failed");
+        throw new Error(data.error || "Inspection request failed");
       }
       setResult(data as ParallaxAuditResponse);
       refreshStatusAndHistory();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to run audit.");
+      setErrorMsg(
+        err instanceof Error ? err.message : "Failed to complete QA inspection."
+      );
     } finally {
       setIsRunning(false);
     }
@@ -383,72 +388,60 @@ export default function ParallaxStudio() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0b0d] text-[#f4f2ed]">
-      {/* Studio Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-white/[0.08] bg-[#0b0b0d]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04]">
-              <Eye className="h-4 w-4 text-[#e7d8c1]" />
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Studio Utility Header */}
+      <header className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)]">
+              <Aperture className="h-4 w-4 text-[var(--accent-signal)]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-base font-semibold tracking-[0.14em] uppercase">
-                  Parallax
-                </h1>
-                <span className="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-[#a09c94]">
-                  v1.0 · Multimodal QA
-                </span>
-              </div>
-              <p className="text-xs text-[#8a867e]">
-                Fuse frame, written brief & spoken feedback in real time
-              </p>
+            <div className="flex items-baseline gap-2.5">
+              <h1 className="font-display text-base font-semibold tracking-[-0.02em] uppercase">
+                Parallax
+              </h1>
+              <span className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)]">
+                CREATIVE QA STUDIO
+              </span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] ${
-                geminiConfigured
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-amber-500/30 bg-amber-500/10 text-amber-300"
-              }`}
-            >
+            <span className="inline-flex items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)]">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  geminiConfigured ? "bg-emerald-400" : "bg-amber-400"
+                className={`h-1.5 w-1.5 rounded-xs ${
+                  geminiConfigured
+                    ? "bg-[var(--status-pass)]"
+                    : "bg-[var(--status-flag)]"
                 }`}
               />
-              {geminiConfigured ? "Gemini 2.5 Flash Live" : "Demo Mode (No API Key)"}
+              {geminiConfigured ? "GEMINI 2.5 FLASH" : "SIMULATED MODE"}
             </span>
 
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] ${
-                supabaseConfigured
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-white/10 bg-white/[0.03] text-[#a09c94]"
-              }`}
+            <span className="inline-flex items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)]">
+              <Database className="h-3 w-3 text-[var(--text-muted)]" />
+              {supabaseConfigured ? "SUPABASE LINKED" : "SUPABASE UNLINKED"}
+            </span>
+
+            <nav
+              aria-label="Studio views"
+              className="ml-1 flex rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-0.5 text-xs"
             >
-              <Database className="h-3 w-3" />
-              {supabaseConfigured ? "Supabase Connected" : "Supabase Unlinked"}
-            </span>
-
-            <nav className="ml-2 flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-xs">
               {(
                 [
                   { id: "inspector", label: "Inspector" },
                   { id: "history", label: `History (${history.length})` },
-                  { id: "architecture", label: "Architecture" },
+                  { id: "architecture", label: "Pipeline" },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-md px-3 py-1.5 font-medium transition ${
+                  className={`rounded px-3 py-1 font-medium transition-colors duration-150 ${
                     activeTab === tab.id
-                      ? "bg-[#f4f2ed] text-[#0b0b0d]"
-                      : "text-[#a09c94] hover:text-[#f4f2ed]"
+                      ? "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {tab.label}
@@ -459,16 +452,19 @@ export default function ParallaxStudio() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
+      <main className="mx-auto max-w-[1440px] px-5 py-6">
         {activeTab === "inspector" && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left Column: Multimodal Inputs */}
-            <section className="space-y-6 lg:col-span-5">
-              {/* Project + Preset */}
-              <div className="rounded-xl border border-white/[0.09] bg-[#111114] p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <label className="font-mono text-[11px] tracking-wider text-[#a09c94] uppercase">
-                    01 · Campaign Frame
+            <section className="space-y-4 lg:col-span-5">
+              {/* 01 Campaign Frame */}
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <label
+                    htmlFor="project-name"
+                    className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)] uppercase"
+                  >
+                    01 / Campaign Identifier
                   </label>
                   <button
                     type="button"
@@ -476,33 +472,34 @@ export default function ParallaxStudio() {
                       setProjectName(SAMPLE_PROJECT_NAME);
                       setBriefText(SAMPLE_BRIEF);
                     }}
-                    className="text-xs text-[#e7d8c1] underline-offset-4 hover:underline"
+                    className="font-mono text-[11px] text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
                   >
-                    Reset Sample Brief
+                    Reset sample
                   </button>
                 </div>
                 <input
+                  id="project-name"
                   type="text"
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
-                  placeholder="Campaign or client task name"
-                  className="w-full rounded-lg border border-white/10 bg-[#0b0b0d] px-3.5 py-2.5 text-sm text-[#f4f2ed] placeholder:text-[#5c5953] focus:border-[#e7d8c1]/50 focus:outline-none"
+                  placeholder="Campaign or client deliverable name"
+                  className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
                 />
               </div>
 
-              {/* Image Dropzone */}
-              <div className="rounded-xl border border-white/[0.09] bg-[#111114] p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-mono text-[11px] tracking-wider text-[#a09c94] uppercase">
-                    02 · Exported Artwork ({images.length}/4)
+              {/* 02 Artwork Dropzone */}
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)] uppercase">
+                    02 / Exported Artwork ({images.length}/4)
                   </span>
                   <button
                     type="button"
                     onClick={generateSampleTestFrame}
-                    className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-[#e7d8c1] hover:bg-white/[0.08]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
                   >
-                    <Sparkles className="h-3 w-3" />
-                    Load Sample Frame
+                    <FilePlus2 className="h-3 w-3 text-[var(--accent-signal)]" />
+                    Load defect sample
                   </button>
                 </div>
 
@@ -513,14 +510,14 @@ export default function ParallaxStudio() {
                     handleImageFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-white/15 bg-[#0b0b0d]/70 px-4 py-6 text-center transition hover:border-[#e7d8c1]/40"
+                  className="flex cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-5 text-center transition-colors hover:border-[var(--accent-signal)]/60"
                 >
-                  <ImagePlus className="mb-2 h-6 w-6 text-[#a09c94]" />
-                  <p className="text-sm font-medium text-[#f4f2ed]">
-                    Drop 1–4 ad creatives here
+                  <ImagePlus className="mb-2 h-5 w-5 text-[var(--text-secondary)]" />
+                  <p className="text-xs font-medium text-[var(--text-primary)]">
+                    Drop 1–4 exported frames or click to browse
                   </p>
-                  <p className="mt-1 text-xs text-[#7c7870]">
-                    PNG, JPG, WEBP · e.g. 1080×1080, 1080×1920, 1080×1350
+                  <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                    PNG, JPG, WEBP · 1080×1080, 1080×1920, 1080×1350
                   </p>
                   <input
                     ref={fileInputRef}
@@ -533,35 +530,35 @@ export default function ParallaxStudio() {
                 </div>
 
                 {images.length > 0 && (
-                  <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
                     {images.map((img) => (
                       <div
                         key={img.id}
-                        className="group relative overflow-hidden rounded-lg border border-white/10 bg-[#0b0b0d]"
+                        className="group relative overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={img.previewUrl}
                           alt={img.name}
-                          className="h-32 w-full object-cover"
+                          className="h-28 w-full object-cover"
                         />
                         <button
                           type="button"
                           onClick={() =>
                             setImages((prev) => prev.filter((x) => x.id !== img.id))
                           }
-                          className="absolute top-2 right-2 rounded-md bg-black/75 p-1 text-white/80 opacity-0 transition group-hover:opacity-100 hover:text-rose-400"
+                          className="absolute top-1.5 right-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 p-1 text-[var(--text-secondary)] opacity-0 transition-opacity group-hover:opacity-100 hover:text-[#ff7b72]"
                           title="Remove asset"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
-                        <div className="border-t border-white/10 px-2.5 py-1.5">
-                          <p className="truncate font-mono text-[11px] text-[#f4f2ed]">
+                        <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] px-2.5 py-1.5">
+                          <p className="truncate font-mono text-[11px] text-[var(--text-primary)]">
                             {img.name}
                           </p>
-                          <p className="font-mono text-[10px] text-[#8a867e]">
+                          <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--text-secondary)]">
                             {img.width}×{img.height}
-                          </p>
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -569,33 +566,37 @@ export default function ParallaxStudio() {
                 )}
               </div>
 
-              {/* Brief + Live Voice Note */}
-              <div className="rounded-xl border border-white/[0.09] bg-[#111114] p-5 space-y-4">
+              {/* 03 Brief + 04 Live Voice Override */}
+              <div className="space-y-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
                 <div>
-                  <label className="mb-2 block font-mono text-[11px] tracking-wider text-[#a09c94] uppercase">
-                    03 · Written Brief & Client Rules
+                  <label
+                    htmlFor="brief-input"
+                    className="mb-2 block font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)] uppercase"
+                  >
+                    03 / Written Brief &amp; Compliance Rules
                   </label>
                   <textarea
+                    id="brief-input"
                     rows={6}
                     value={briefText}
                     onChange={(e) => setBriefText(e.target.value)}
-                    placeholder="Paste email feedback, offer dates, disclaimers, or brand rules..."
-                    className="w-full rounded-lg border border-white/10 bg-[#0b0b0d] p-3 text-xs leading-relaxed text-[#f4f2ed] placeholder:text-[#5c5953] focus:border-[#e7d8c1]/50 focus:outline-none"
+                    placeholder="Paste client email feedback, offer dates, disclaimers, or layout constraints..."
+                    className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 text-xs leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
                   />
                 </div>
 
-                <div className="border-t border-white/[0.08] pt-4">
+                <div className="border-t border-[var(--border-hairline)] pt-3.5">
                   <div className="mb-2.5 flex items-center justify-between">
-                    <span className="font-mono text-[11px] tracking-wider text-[#a09c94] uppercase">
-                      04 · Live Voice Override (Optional)
+                    <span className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)] uppercase">
+                      04 / Spoken Voice Override (Optional)
                     </span>
                     <button
                       type="button"
                       onClick={() => audioInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 text-xs text-[#a09c94] hover:text-[#f4f2ed]"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                     >
                       <Upload className="h-3 w-3" />
-                      Upload Audio
+                      Upload audio
                     </button>
                     <input
                       ref={audioInputRef}
@@ -606,23 +607,24 @@ export default function ParallaxStudio() {
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {!isRecording ? (
                       <button
                         type="button"
                         onClick={startRecording}
-                        className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-[#f4f2ed] transition hover:bg-white/[0.1]"
+                        className="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
                       >
-                        <Mic className="h-3.5 w-3.5 text-[#e7d8c1]" />
-                        Record Voice Note
+                        <Mic className="h-3.5 w-3.5 text-[var(--accent-signal)]" />
+                        Record Voice Override
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={stopRecording}
-                        className="inline-flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-xs font-medium text-rose-200"
+                        className="inline-flex items-center gap-2 rounded-md border border-[var(--accent-signal)]/50 bg-[var(--accent-signal)]/15 px-3 py-2 font-mono text-xs font-medium tabular-nums text-[#ffb4a2]"
                       >
-                        <Square className="h-3.5 w-3.5 fill-current" />
+                        <span className="h-2 w-2 animate-pulse rounded-xs bg-[var(--accent-signal)]" />
+                        <Square className="h-3 w-3 fill-current" />
                         Stop ({recordingSeconds}s)
                       </button>
                     )}
@@ -636,7 +638,7 @@ export default function ParallaxStudio() {
                             setAudioPayload(null);
                             setAudioUrl(null);
                           }}
-                          className="rounded p-1.5 text-[#8a867e] hover:text-rose-400"
+                          className="rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:text-[#ff7b72]"
                           title="Clear audio"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -644,14 +646,14 @@ export default function ParallaxStudio() {
                       </div>
                     )}
                   </div>
-                  <p className="mt-2 text-[11px] text-[#7c7870]">
-                    Example: &ldquo;Actually change Offer Ends to Jan 6 and hide the lower legs under the gradient.&rdquo;
+                  <p className="mt-2 font-mono text-[11px] text-[var(--text-muted)]">
+                    Spoken updates override conflicting rules in the written brief.
                   </p>
                 </div>
               </div>
 
               {errorMsg && (
-                <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+                <div className="rounded-md border border-[var(--status-fail)]/40 bg-[var(--status-fail)]/10 px-3.5 py-2.5 text-xs text-[#ff7b72]">
                   {errorMsg}
                 </div>
               )}
@@ -660,83 +662,99 @@ export default function ParallaxStudio() {
                 type="button"
                 disabled={isRunning}
                 onClick={runAudit}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f4f2ed] px-5 py-3.5 text-sm font-semibold text-[#0b0b0d] transition hover:bg-[#e7d8c1] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent-signal)] px-5 py-3 text-sm font-semibold text-white transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <Play className="h-4 w-4 fill-current" />
+                <Play className="h-3.5 w-3.5 fill-current" />
                 {isRunning
-                  ? "Running 2-Step Multimodal QA Agent..."
-                  : "Run Multimodal QA Agent"}
+                  ? "Inspecting Frames (2-Step Pipeline)..."
+                  : "Run QA Inspection"}
               </button>
             </section>
 
-            {/* Right Column: Agent Trace & Audit Results */}
+            {/* Right Column: Evidence & Defect Inspector */}
             <section className="lg:col-span-7">
               {!result ? (
-                <div className="flex h-full min-h-[520px] flex-col justify-between rounded-xl border border-white/[0.09] bg-[#111114] p-8">
+                <div className="flex h-full min-h-[540px] flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
                   <div>
-                    <p className="font-mono text-[11px] tracking-wider text-[#a09c94] uppercase">
-                      Awaiting Frame Inspection
-                    </p>
-                    <h2 className="mt-2 text-2xl font-medium tracking-tight text-[#f4f2ed]">
-                      Catch what tired eyes miss before the client sees it.
+                    <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
+                      <span className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)] uppercase">
+                        Inspection Output · Ready
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                        2-AGENT MULTIMODAL PIPELINE
+                      </span>
+                    </div>
+
+                    <h2 className="font-display mt-5 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                      Verify exported creatives against brief &amp; voice overrides.
                     </h2>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#a09c94]">
-                      Parallax executes a 2-step multimodal pipeline in real time:
+                    <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+                      Attach 1–4 ad frames on the left, review or edit the written brief, and optionally record a spoken override before running the inspection.
                     </p>
 
-                    <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div className="rounded-lg border border-white/[0.08] bg-[#0b0b0d] p-4">
-                        <div className="flex items-center gap-2 text-xs font-medium text-[#e7d8c1]">
-                          <AudioLines className="h-4 w-4" />
-                          Agent 1 · Constraint Synthesizer
+                    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                        <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-primary)]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <AudioLines className="h-3.5 w-3.5 text-[var(--accent-signal)]" />
+                            STEP 01 · SYNTHESIZER
+                          </span>
+                          <span className="text-[var(--text-muted)]">TEXT + AUDIO</span>
                         </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#8a867e]">
-                          Fuses your written brief with live spoken mic feedback, prioritizing voice overrides automatically.
+                        <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          Transcribes mic feedback and merges spoken overrides with written brief rules into a deduplicated spec.
                         </p>
                       </div>
-                      <div className="rounded-lg border border-white/[0.08] bg-[#0b0b0d] p-4">
-                        <div className="flex items-center gap-2 text-xs font-medium text-[#e7d8c1]">
-                          <Layers className="h-4 w-4" />
-                          Agent 2 · Visual Frame Inspector
+
+                      <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                        <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-primary)]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Layers className="h-3.5 w-3.5 text-[var(--accent-signal)]" />
+                            STEP 02 · FRAME QA
+                          </span>
+                          <span className="text-[var(--text-muted)]">VISION + JSON</span>
                         </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#8a867e]">
-                          Audits every uploaded creative against those rules—dates, disclaimers, overlap, crops, and contrast—then logs to Supabase.
+                        <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          Audits each frame for copy/date mismatches, missing disclaimers, crop/overlap errors, and contrast failures.
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-8 border-t border-white/[0.08] pt-5 font-mono text-xs text-[#7c7870]">
-                    Tip: Click &ldquo;Load Sample Frame&rdquo; on the left, optionally record a quick voice note, and hit Run.
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span>
+                      Quick test: Click &ldquo;Load defect sample&rdquo; to generate a 1080×1080 frame with planted defects.
+                    </span>
+                    <span>PERSISTS TO SUPABASE</span>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {/* Verdict Header */}
-                  <div className="rounded-xl border border-white/[0.09] bg-[#111114] p-6">
+                  <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
-                              severityStyles(result.overallStatus).badge
+                            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 font-mono text-xs font-semibold ${
+                              severityTokens(result.overallStatus).badge
                             }`}
                           >
-                            {severityStyles(result.overallStatus).icon}
+                            {severityTokens(result.overallStatus).icon}
                             OVERALL: {result.overallStatus}
                           </span>
-                          <span className="rounded border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[#a09c94]">
+                          <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                             {result.mode === "live-gemini"
-                              ? "Live Gemini 2.5 Flash"
-                              : "Simulated Demo Mode"}
+                              ? "LIVE GEMINI 2.5 FLASH"
+                              : "SIMULATED DEMO"}
                           </span>
                           {result.persistedToSupabase && (
-                            <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
-                              Saved to Supabase
+                            <span className="rounded border border-[var(--status-pass)]/35 bg-[var(--status-pass)]/10 px-2 py-0.5 font-mono text-[11px] text-[#6ee787]">
+                              SAVED TO SUPABASE
                             </span>
                           )}
                         </div>
-                        <h2 className="mt-3 text-lg font-medium text-[#f4f2ed]">
+                        <h2 className="font-display mt-3 text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
                           {result.projectName}
                         </h2>
                       </div>
@@ -744,16 +762,16 @@ export default function ParallaxStudio() {
                       <button
                         type="button"
                         onClick={copyChecklist}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#f4f2ed] hover:bg-white/[0.08]"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
                       >
                         {copiedChecklist ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                            <Check className="h-3.5 w-3.5 text-[#6ee787]" />
                             Copied
                           </>
                         ) : (
                           <>
-                            <ClipboardCopy className="h-3.5 w-3.5" />
+                            <ClipboardCopy className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                             Copy Fix Checklist
                           </>
                         )}
@@ -761,21 +779,21 @@ export default function ParallaxStudio() {
                     </div>
 
                     {/* 2-Step Agent Trace */}
-                    <div className="mt-5 grid grid-cols-1 gap-3 border-t border-white/[0.08] pt-4 sm:grid-cols-2">
+                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2">
                       {result.agentTrace.map((step) => (
                         <div
                           key={step.step}
-                          className="rounded-lg border border-white/[0.08] bg-[#0b0b0d] p-3"
+                          className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3"
                         >
                           <div className="flex items-center justify-between font-mono text-[11px]">
-                            <span className="text-[#e7d8c1]">
-                              Step {step.step} · {step.agent}
+                            <span className="text-[var(--text-primary)]">
+                              STEP 0{step.step} · {step.agent}
                             </span>
-                            <span className="text-[#7c7870]">
+                            <span className="tabular-nums text-[var(--text-muted)]">
                               {step.durationMs}ms
                             </span>
                           </div>
-                          <p className="mt-1.5 text-xs text-[#a09c94]">
+                          <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
                             {step.summary}
                           </p>
                         </div>
@@ -784,33 +802,42 @@ export default function ParallaxStudio() {
                   </div>
 
                   {/* Voice Transcript + Synthesized Rules */}
-                  <div className="rounded-xl border border-white/[0.09] bg-[#111114] p-6 space-y-4">
+                  <div className="space-y-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
                     {result.voiceTranscript && (
-                      <div className="rounded-lg border border-[#e7d8c1]/25 bg-[#e7d8c1]/[0.05] p-3.5">
-                        <div className="flex items-center gap-2 font-mono text-[11px] text-[#e7d8c1] uppercase">
-                          <FileAudio className="h-3.5 w-3.5" />
-                          Spoken Voice Note Transcript
+                      <div className="rounded-md border border-[var(--accent-signal)]/35 bg-[var(--accent-signal)]/[0.06] p-3.5">
+                        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.03em] text-[#ffb4a2] uppercase">
+                          <FileAudio className="h-3.5 w-3.5 text-[var(--accent-signal)]" />
+                          Spoken Voice Override Transcript
                         </div>
-                        <p className="mt-1.5 text-sm italic text-[#f4f2ed]">
+                        <p className="mt-1.5 text-sm text-[var(--text-primary)]">
                           &ldquo;{result.voiceTranscript}&rdquo;
                         </p>
                       </div>
                     )}
 
                     <div>
-                      <h3 className="font-mono text-[11px] tracking-wider text-[#a09c94] uppercase">
+                      <h3 className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)] uppercase">
                         Synthesized QA Rules ({result.extractedRules.length})
                       </h3>
                       <ul className="mt-2.5 space-y-1.5">
-                        {result.extractedRules.map((rule, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2 text-xs leading-relaxed text-[#d7d3cb]"
-                          >
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#e7d8c1]" />
-                            <span>{rule}</span>
-                          </li>
-                        ))}
+                        {result.extractedRules.map((rule, idx) => {
+                          const isOverride = rule.includes("[Voice Override]");
+                          return (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--text-primary)]"
+                            >
+                              <span
+                                className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-xs ${
+                                  isOverride
+                                    ? "bg-[var(--accent-signal)]"
+                                    : "bg-[var(--text-muted)]"
+                                }`}
+                              />
+                              <span>{rule}</span>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   </div>
@@ -818,30 +845,30 @@ export default function ParallaxStudio() {
                   {/* Per-Asset Cards */}
                   <div className="space-y-4">
                     {result.assetResults.map((asset, i) => {
-                      const st = severityStyles(asset.status);
+                      const st = severityTokens(asset.status);
                       return (
                         <div
                           key={i}
-                          className="rounded-xl border border-white/[0.09] bg-[#111114] p-6"
+                          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
                             <div>
-                              <p className="font-mono text-sm font-medium text-[#f4f2ed]">
+                              <p className="font-mono text-sm font-medium text-[var(--text-primary)]">
                                 {asset.assetName}
                               </p>
-                              <p className="font-mono text-[11px] text-[#8a867e]">
-                                Aspect/Dims: {asset.aspectGuess}
+                              <p className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                                {asset.aspectGuess}
                               </p>
                             </div>
                             <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-xs text-[#a09c94]">
-                                Score:{" "}
-                                <strong className="text-[#f4f2ed]">
+                              <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                                SCORE{" "}
+                                <strong className="text-[var(--text-primary)]">
                                   {asset.score}/100
                                 </strong>
                               </span>
                               <span
-                                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-xs ${st.badge}`}
+                                className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[11px] font-medium ${st.badge}`}
                               >
                                 {st.icon}
                                 {asset.status}
@@ -849,33 +876,36 @@ export default function ParallaxStudio() {
                             </div>
                           </div>
 
-                          <p className="mt-3 text-xs leading-relaxed text-[#b9b5ac]">
+                          <p className="mt-3 max-w-[65ch] text-xs leading-relaxed text-[var(--text-secondary)]">
                             {asset.summary}
                           </p>
 
-                          <div className="mt-4 space-y-2.5">
+                          <div className="mt-3.5 space-y-2">
                             {asset.issues.map((issue, j) => {
-                              const ist = severityStyles(issue.severity);
+                              const ist = severityTokens(issue.severity);
                               return (
                                 <div
                                   key={j}
-                                  className="rounded-lg border border-white/[0.07] bg-[#0b0b0d] p-3.5"
+                                  className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5"
                                 >
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="font-mono text-[11px] text-[#e7d8c1]">
+                                    <span className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-primary)] uppercase">
                                       {issue.category}
                                     </span>
                                     <span
-                                      className={`rounded border px-2 py-0.5 font-mono text-[10px] ${ist.badge}`}
+                                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${ist.badge}`}
                                     >
                                       {issue.severity}
                                     </span>
                                   </div>
-                                  <p className="mt-1.5 text-xs text-[#f4f2ed]">
+                                  <p className="mt-1.5 text-xs text-[var(--text-primary)]">
                                     {issue.finding}
                                   </p>
-                                  <p className="mt-1 text-xs text-[#8a867e]">
-                                    Fix: {issue.fix}
+                                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                                      FIX:
+                                    </span>{" "}
+                                    {issue.fix}
                                   </p>
                                 </div>
                               );
@@ -892,61 +922,74 @@ export default function ParallaxStudio() {
         )}
 
         {activeTab === "history" && (
-          <div className="rounded-xl border border-white/[0.09] bg-[#111114] p-6">
-            <div className="mb-5 flex items-center justify-between">
+          <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--border-hairline)] pb-3.5">
               <div className="flex items-center gap-2">
-                <History className="h-4 w-4 text-[#e7d8c1]" />
-                <h2 className="text-base font-medium">
-                  Persisted Supabase Audit History
+                <History className="h-4 w-4 text-[var(--accent-signal)]" />
+                <h2 className="font-display text-base font-semibold tracking-[-0.02em]">
+                  Persisted Audit Ledger
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={refreshStatusAndHistory}
-                className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-[#a09c94] hover:text-[#f4f2ed]"
+                className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               >
                 Refresh
               </button>
             </div>
 
             {!supabaseConfigured ? (
-              <div className="rounded-lg border border-white/10 bg-[#0b0b0d] p-6 text-sm text-[#a09c94]">
-                <p className="font-medium text-[#f4f2ed]">
+              <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 text-sm text-[var(--text-secondary)]">
+                <p className="font-medium text-[var(--text-primary)]">
                   Supabase is not linked yet.
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed">
-                  Run <code className="font-mono text-[#e7d8c1]">supabase/schema.sql</code> in your Supabase SQL Editor and add{" "}
-                  <code className="font-mono text-[#e7d8c1]">NEXT_PUBLIC_SUPABASE_URL</code> +{" "}
-                  <code className="font-mono text-[#e7d8c1]">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{" "}
-                  <code className="font-mono text-[#e7d8c1]">.env.local</code>.
+                  Execute{" "}
+                  <code className="font-mono text-[var(--text-primary)]">
+                    supabase/schema.sql
+                  </code>{" "}
+                  in your Supabase SQL Editor and add{" "}
+                  <code className="font-mono text-[var(--text-primary)]">
+                    NEXT_PUBLIC_SUPABASE_URL
+                  </code>{" "}
+                  +{" "}
+                  <code className="font-mono text-[var(--text-primary)]">
+                    NEXT_PUBLIC_SUPABASE_ANON_KEY
+                  </code>{" "}
+                  to{" "}
+                  <code className="font-mono text-[var(--text-primary)]">
+                    .env.local
+                  </code>
+                  .
                 </p>
               </div>
             ) : history.length === 0 ? (
-              <p className="text-sm text-[#8a867e]">
-                No audits saved yet. Run your first multimodal inspection in the Inspector tab.
+              <p className="text-xs text-[var(--text-secondary)]">
+                No audits recorded yet. Run an inspection in the Inspector view to populate the ledger.
               </p>
             ) : (
-              <div className="divide-y divide-white/[0.08]">
+              <div className="divide-y divide-[var(--border-hairline)]">
                 {history.map((rec) => (
                   <button
                     key={rec.id}
                     type="button"
                     onClick={() => loadHistoryRecord(rec)}
-                    className="flex w-full items-center justify-between gap-4 py-3.5 text-left transition hover:bg-white/[0.02]"
+                    className="flex w-full items-center justify-between gap-4 px-2 py-3 text-left transition-colors hover:bg-[var(--bg-elevated)]"
                   >
                     <div>
-                      <p className="text-sm font-medium text-[#f4f2ed]">
+                      <p className="text-sm font-medium text-[var(--text-primary)]">
                         {rec.project_name}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#8a867e]">
+                      <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
                         {new Date(rec.created_at).toLocaleString()} ·{" "}
                         {rec.asset_count} asset(s)
-                        {rec.voice_transcript ? " · + Voice Note" : ""}
+                        {rec.voice_transcript ? " · + VOICE OVERRIDE" : ""}
                       </p>
                     </div>
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 font-mono text-xs ${
-                        severityStyles(rec.overall_status).badge
+                      className={`rounded border px-2 py-0.5 font-mono text-[11px] ${
+                        severityTokens(rec.overall_status).badge
                       }`}
                     >
                       {rec.overall_status}
@@ -959,50 +1002,50 @@ export default function ParallaxStudio() {
         )}
 
         {activeTab === "architecture" && (
-          <div className="rounded-xl border border-white/[0.09] bg-[#111114] p-8 space-y-6">
-            <div>
-              <p className="font-mono text-[11px] tracking-wider text-[#a09c94] uppercase">
-                System Architecture · Domain #9 Multimodal & Real-Time AI
+          <div className="space-y-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+            <div className="border-b border-[var(--border-hairline)] pb-4">
+              <p className="font-mono text-[11px] tracking-[0.03em] text-[var(--text-secondary)] uppercase">
+                System Architecture · Domain #9 Multimodal &amp; Real-Time AI
               </p>
-              <h2 className="mt-2 text-xl font-medium">
+              <h2 className="font-display mt-1.5 text-xl font-semibold tracking-[-0.02em]">
                 2-Step Multimodal QA Agent Pipeline
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
               {[
                 {
-                  title: "1. Multimodal Client",
+                  title: "01. Multimodal Client",
                   sub: "Next.js + MediaRecorder",
                   desc: "Captures 1–4 exported creatives (PNG/JPG/WEBP), written email brief, and live mic audio stream.",
                 },
                 {
-                  title: "2. Agent 1: Synthesizer",
+                  title: "02. Agent 1: Synthesizer",
                   sub: "@google/genai · gemini-2.5-flash",
                   desc: "Fuses spoken audio + written brief simultaneously, prioritizing voice overrides into structured QA rules.",
                 },
                 {
-                  title: "3. Agent 2: Frame QA",
+                  title: "03. Agent 2: Frame QA",
                   sub: "@google/genai · Structured JSON",
                   desc: "Inspects all images against synthesized rules for copy/date, disclaimer, overlap, crop, and contrast defects.",
                 },
                 {
-                  title: "4. Persistence & Handoff",
+                  title: "04. Persistence & Handoff",
                   sub: "Supabase PostgreSQL (qa_audits)",
                   desc: "Stores audit history, transcripts, scores, and generates a 1-click copyable fix checklist.",
                 },
               ].map((node) => (
                 <div
                   key={node.title}
-                  className="rounded-lg border border-white/10 bg-[#0b0b0d] p-4"
+                  className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4"
                 >
-                  <p className="font-mono text-xs font-semibold text-[#e7d8c1]">
+                  <p className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {node.title}
                   </p>
-                  <p className="mt-1 font-mono text-[10px] text-[#7c7870]">
+                  <p className="mt-1 font-mono text-[10px] text-[var(--accent-signal)]">
                     {node.sub}
                   </p>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#a09c94]">
+                  <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {node.desc}
                   </p>
                 </div>
