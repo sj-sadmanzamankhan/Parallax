@@ -47,8 +47,8 @@ Refer to semantic token names in code, never arbitrary ad-hoc hex values.
 
 | Role | Font Family | Token | Weights | Size / Line-Height | Tracking | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Display & UI** | `Plus Jakarta Sans` | `--font-sans` | `400`, `500`, `600`, `700` | `13px–22px` / `1.45` | `-0.02em` (headings), `0em` (body) | Headers, card titles, findings, buttons, briefs |
-| **Technical / Telemetry** | `IBM Plex Mono` | `--font-mono` | `400`, `500`, `600` | `11px–12px` / `1.4` | `+0.02em` | Dimensions (`1080×1080`), ms timings, scores, status codes |
+| **Display & UI** | `Plus Jakarta Sans` | `--font-sans` | `400`, `500`, `600`, `700` | `14px–24px` / `1.5` | `-0.02em` (headings), `0em` (body) | Headers (`16px–24px`), body/findings/inputs (`14px`), buttons (`13px–14px`) |
+| **Technical / Telemetry** | `IBM Plex Mono` | `--font-mono` | `400`, `500`, `600` | `12px–13px` / `1.45` | `+0.01em` | Dimensions (`1080×1080`), ms timings, scores, status badges (minimum `12px`, never `< 12px`) |
 
 ---
 
