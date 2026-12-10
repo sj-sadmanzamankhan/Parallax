@@ -7,85 +7,82 @@
 
 ## 1. Brand Overview
 
-- **Product:** Parallax — a real-time multimodal Creative QA studio that fuses exported campaign artwork, written client briefs, and live spoken voice overrides into structured defect audits and fix checklists.
-- **Audience:** Performance creative directors, senior designers, and QA leads inspecting paid-social deliverables (`1080×1080`, `1080×1920`, `1080×1350`) under tight agency deadlines.
-- **Feel:** A calibrated studio inspection instrument—calm, architectural, high-contrast, and free of decorative AI tropes. Every pixel earns its place by surfacing evidence, rule provenance, or defect severity.
+- **Product:** Parallax — a multimodal Creative QA platform that audits exported campaign artwork against written client briefs and live spoken voice overrides, producing structured defect reports and fix checklists.
+- **Audience:** Creative directors, performance designers, and QA leads reviewing paid-social deliverables (`1080×1080`, `1080×1920`, `1080×1350`) in high-tempo agency workflows.
+- **Feel:** An S-grade light-mode SaaS workspace (inspired by Stripe Dashboard, Linear Light, Vercel, and Filestage)—bright, calm, high-trust, and effortlessly scannable. The uploaded creative artwork is the visual anchor; everything else is crisp typography, hairline structure, and clear evidence.
 
 ---
 
 ## 2. Design Thesis
 
-**Editorial instrument precision over decorative AI gloss:** strict 60-30-10 tonal discipline on a deep charcoal canvas, crisp 1px hairline partitions instead of soft drop shadows, tri-role typography separating display, UI, and tabular telemetry, and a single signal-vermilion accent reserved strictly for primary execution and live recording states.
+**Daylight studio clarity over dark-mode AI theatrics:** a clean `#F7F8FA` alabaster canvas, `#FFFFFF` surface cards framed by `1px solid #E4E7EC` hairlines and subtle `0 1px 2px rgba(16, 24, 40, 0.04)` elevation, `Plus Jakarta Sans` + `IBM Plex Mono` typography, and restrained semantic color reserved strictly for verdicts and primary actions.
 
 ---
 
-## 3. Colors (60-30-10 Palette Ratio)
+## 3. Colors (Light-Mode 60-30-10 Ratio)
 
 Refer to semantic token names in code, never arbitrary ad-hoc hex values.
 
 | Role | Token | Hex / Value | Usage |
 | :--- | :--- | :--- | :--- |
-| **Canvas (60%)** | `--bg-canvas` | `#0B0D0E` | Primary viewport backdrop, recessed input wells |
-| **Surface (30%)** | `--bg-surface` | `#121518` | Studio panels, inspection cards, header bar |
-| **Elevated Surface** | `--bg-elevated` | `#181C20` | Hover states, active segmented tabs, table headers |
-| **Hairline Border** | `--border-hairline` | `rgba(255, 255, 255, 0.08)` | 1px structural dividers, panel frames |
-| **Strong Border** | `--border-strong` | `rgba(255, 255, 255, 0.16)` | Focused inputs, active asset frames |
-| **Primary Ink** | `--text-primary` | `#F5F7F8` | Headlines, primary findings, active controls |
-| **Secondary Ink** | `--text-secondary` | `#8B949E` | Labels, rule metadata, secondary copy |
-| **Muted Ink** | `--text-muted` | `#5A636E` | Placeholders, timestamps, inactive telemetry |
-| **Action Accent (10%)** | `--accent-signal` | `#FF5C35` | Primary CTA ("Run QA Inspection"), active mic indicator, `[Voice Override]` tag |
-| **Status: Pass** | `--status-pass` | `#2EA043` | `PASS` verdict indicator & score >= 85 |
-| **Status: Flag** | `--status-flag` | `#D29922` | `FLAG` verdict indicator & non-blocking warnings |
-| **Status: Fail** | `--status-fail` | `#F85149` | `FAIL` verdict indicator & blocking compliance defects |
+| **Canvas (60%)** | `--bg-canvas` | `#F7F8FA` | Primary page background |
+| **Surface (30%)** | `--bg-surface` | `#FFFFFF` | Cards, top navigation bar, inspection panels |
+| **Subtle Well** | `--bg-subtle` | `#F9FAFB` | Dropzone, recessed input wells, trace cards |
+| **Hover Surface** | `--bg-hover` | `#F2F4F7` | Interactive row/button hover states |
+| **Hairline Border** | `--border-hairline` | `#E4E7EC` | 1px card, header, and table dividers |
+| **Strong Border** | `--border-strong` | `#D0D5DD` | Input borders, dashed dropzone, secondary buttons |
+| **Primary Ink** | `--text-primary` | `#101828` | Headings, primary findings, active controls |
+| **Secondary Ink** | `--text-secondary` | `#475467` | Labels, descriptions, secondary copy |
+| **Muted Ink** | `--text-muted` | `#667085` | Placeholders, timestamps, inactive metadata |
+| **Primary CTA** | `--accent-primary` | `#101828` | Primary execution button ("Run QA Audit") |
+| **Interactive Accent (10%)** | `--accent-blue` | `#2563EB` | Focus rings, active indicators, voice override highlight |
+| **Recording Signal** | `--accent-record` | `#DC2626` | Active mic recording dot & stop button |
+| **Status: Pass** | `--status-pass-fg` / `--status-pass-bg` | `#067647` / `#ECFDF3` | `PASS` verdict & score >= 85 (`#ABEFC6` border) |
+| **Status: Flag** | `--status-flag-fg` / `--status-flag-bg` | `#B54708` / `#FFFAEB` | `FLAG` verdict & warnings (`#FEDF89` border) |
+| **Status: Fail** | `--status-fail-fg` / `--status-fail-bg` | `#B42318` / `#FEF3F2` | `FAIL` verdict & blocking defects (`#FECDCA` border) |
 
 ---
 
-## 4. Typography (Tri-Role Pairing)
+## 4. Typography
 
 | Role | Font Family | Token | Weights | Size / Line-Height | Tracking | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Display / Headings** | `Space Grotesk` | `--font-display` | `500`, `600`, `700` | `18px–28px` / `1.2` | `-0.02em` | Studio header, section titles, verdict headers |
-| **Body / UI** | `Geist` | `--font-sans` | `400`, `500`, `600` | `13px–14px` / `1.55` | `0.00em` | Briefs, findings, fix instructions, buttons (`max-w-[65ch]`) |
-| **Data / Technical** | `Geist Mono` | `--font-mono` | `400`, `500`, `600` | `11px–12px` / `1.4` | `+0.03em` | Dimensions (`1080×1080`), ms timings, status codes, section indices |
+| **Display & UI** | `Plus Jakarta Sans` | `--font-sans` | `400`, `500`, `600`, `700` | `13px–22px` / `1.45` | `-0.02em` (headings), `0em` (body) | Headers, card titles, findings, buttons, briefs |
+| **Technical / Telemetry** | `IBM Plex Mono` | `--font-mono` | `400`, `500`, `600` | `11px–12px` / `1.4` | `+0.02em` | Dimensions (`1080×1080`), ms timings, scores, status codes |
 
 ---
 
 ## 5. Spacing & Composition
 
-- **Grid & Shell:** Full-width top utility bar (`56px` height) with `max-w-[1440px]` centered studio workspace.
-- **Asymmetric Split-Pane:** Desktop (`lg:grid-cols-12`) uses a `5:7` split — left column (`col-span-5`) for multimodal inputs (Campaign Frame, Artwork Strip, Brief, Voice Override) and right column (`col-span-7`) for the Evidence & Defect Inspector.
-- **Spacing Scale:** `4px` base unit (`8px`, `12px`, `16px`, `20px`, `24px`, `32px`).
-- **Radii:** Sharp architectural corners — `8px` (`rounded-lg`) for primary panels, `6px` (`rounded-md`) for inputs/buttons, `4px` (`rounded`) for status tags. Avoid `rounded-full` pill clutter except for `6px` status dots.
-- **Elevation:** Flat physicality. Zero blurry drop shadows. Separation is achieved strictly through `--bg-canvas` vs `--bg-surface` contrast and `1px solid var(--border-hairline)`.
+- **Header:** `56px` sticky white bar (`#FFFFFF`) with `1px solid #E4E7EC` bottom border.
+- **Workspace Shell:** `max-w-[1440px]` centered container with `24px` (`px-6 py-6`) padding.
+- **Asymmetric Split-Pane:** `lg:grid-cols-12` (`gap-6`) — left input rail (`col-span-5`) and right evidence & defect stage (`col-span-7`).
+- **Radii:** `12px` (`rounded-xl`) for primary cards, `8px` (`rounded-lg`) for inputs/buttons/nested blocks, `6px` (`rounded-md`) for status badges.
+- **Elevation:** Subtle crisp shadow `0 1px 2px rgba(16, 24, 40, 0.04)` paired with `1px solid var(--border-hairline)`.
 
 ---
 
 ## 6. Components
 
-- **Top Utility Bar:** Single-row `56px` bar. Left: geometric aperture mark + `PARALLAX` wordmark + `MULTIMODAL QA` mono tag. Right: compact connection telemetry (`GEMINI`, `SUPABASE`) + crisp segmented view switcher (`Inspector`, `History`, `Architecture`).
-- **Buttons:**
-  - *Primary CTA:* Solid `--text-primary` (`#F5F7F8`) or `--accent-signal` (`#FF5C35`) with crisp hover state and explicit `disabled` opacity (`0.45`). Never use gradient fills or neon outer glows.
-  - *Secondary / Utility:* `1px solid var(--border-hairline)` on `--bg-surface`, transitioning to `--bg-elevated` on hover.
-- **Status Tags:** Rectangular `rounded` (`4px`) mono badges with `1px` border and a `6px` square/circle status dot. No oversized glowing `rounded-full` pills.
-- **Inputs & Textareas:** Recessed `--bg-canvas` background, `1px solid var(--border-hairline)`, sharp `--border-strong` focus ring.
-- **Asset Cards:** Thumbnail with `object-cover`, bottom mono telemetry bar (`filename`, `W×H` in tabular-nums), and top-right remove button visible on hover/focus.
+- **Primary Button:** Solid `--accent-primary` (`#101828`) with `#FFFFFF` text, `rounded-lg`, hover `#1D2939`, explicit `disabled:opacity-45`.
+- **Secondary Button:** `#FFFFFF` background, `1px solid var(--border-strong)`, `--text-primary`, hover `--bg-subtle`.
+- **Status Badges:** Crisp light-tinted pills (`--status-*-bg`, `1px` semantic border, `--status-*-fg` text, `6px` dot) in `IBM Plex Mono` `11px`.
+- **Asset Thumbnails:** Light-framed cards with `object-cover` preview, click-to-zoom lightbox inspection modal, and clean mono footer (`filename`, `W×H`).
+- **Voice Override Callout:** Subtle blue-tinted surface (`#EFF6FF`, `border-[#BFDBFE]`) separating spoken transcript from written brief rules.
 
 ---
 
 ## 7. Dos and Don'ts
 
-- **DO** enforce the 60-30-10 tonal ratio (`#0B0D0E` / `#121518` / `#FF5C35`).
-- **DO** use `tabular-nums` for all scores (`85/100`), timings (`420ms`), and image dimensions (`1080×1080`).
-- **DO** use direct domain verbs in microcopy (*"Run QA Inspection"*, *"Load Defect Sample"*, *"Record Voice Override"*, *"Copy Fix Checklist"*).
-- **DON'T** use purple-to-indigo gradients, radial glow blobs, `backdrop-blur` glassmorphism cards, or neon button halos.
-- **DON'T** use `Sparkles` or wand icons—use technical/instrument icons (`Aperture`, `Mic`, `Layers`, `Check`, `AlertTriangle`).
-- **DON'T** write marketing fluff (*"seamless"*, *"next-gen"*, *"effortless"*, *"AI-powered magic"*).
-- **DON'T** exceed two sans/display families plus one monospace family.
+- **DO** keep the interface in crisp, high-contrast light mode (`#F7F8FA` + `#FFFFFF`).
+- **DO** use `tabular-nums` for scores (`85/100`), timings (`420ms`), and dimensions (`1080×1080`).
+- **DO** let uploaded ad creatives stand out cleanly on neutral `#F9FAFB` frames.
+- **DON'T** use `Space Grotesk`, `Geist Mono`, dark-mode neon glows, or `Sparkles` icons.
+- **DON'T** use marketing fluff (*"seamless"*, *"next-gen"*, *"AI-powered magic"*).
 
 ---
 
 ## 8. Motion
 
-- **Principle:** Crisp, functional state transitions (`150ms cubic-bezier(0.2, 0, 0, 1)`) for hover, focus, and tab switching.
-- **Recording State:** Subtle `animate-pulse` restricted solely to the `6px` red/signal recording dot—never pulse entire buttons or panels.
-- **Respect `prefers-reduced-motion`:** Avoid decorative continuous animations.
+- **Transitions:** Fast `150ms` ease transitions for hover, focus, and view switching.
+- **Recording State:** Subtle pulse limited strictly to the `8px` `--accent-record` dot during active microphone capture.
