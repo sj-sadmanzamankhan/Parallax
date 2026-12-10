@@ -423,7 +423,7 @@ export default function ParallaxStudio() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Compact Infrastructure Telemetry */}
             <div className="hidden items-center gap-3.5 border-r border-[var(--border-hairline)] pr-3.5 sm:flex">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                 <span
                   className={`h-2 w-2 rounded-full ${
                     geminiConfigured ? "bg-[#12B76A]" : "bg-[#F79009]"
@@ -432,7 +432,7 @@ export default function ParallaxStudio() {
                 {geminiConfigured ? "Gemini 2.5 Flash" : "Simulated Mode"}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                 <Database className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                 {supabaseConfigured ? "Supabase Connected" : "Supabase Unlinked"}
               </span>
@@ -539,7 +539,7 @@ export default function ParallaxStudio() {
                   <p className="text-sm font-medium text-[var(--text-primary)]">
                     Click to upload or drag &amp; drop
                   </p>
-                  <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     PNG, JPG, WEBP · 1080×1080, 1080×1920, 1080×1350
                   </p>
                   <input
@@ -588,10 +588,10 @@ export default function ParallaxStudio() {
                         </button>
 
                         <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2">
-                          <p className="truncate font-mono text-xs font-medium text-[var(--text-primary)]">
+                          <p className="truncate text-xs font-medium text-[var(--text-primary)]">
                             {img.name}
                           </p>
-                          <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                          <span className="shrink-0 text-xs tabular-nums text-[var(--text-secondary)]">
                             {img.width}×{img.height}
                           </span>
                         </div>
@@ -664,7 +664,7 @@ export default function ParallaxStudio() {
                       <button
                         type="button"
                         onClick={stopRecording}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2 font-mono text-[13px] font-medium tabular-nums text-[var(--accent-record)]"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2 text-[13px] font-medium tabular-nums text-[var(--accent-record)]"
                       >
                         <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[var(--accent-record)]" />
                         <Square className="h-3.5 w-3.5 fill-current" />
@@ -717,10 +717,10 @@ export default function ParallaxStudio() {
                 <div className="flex h-full min-h-[540px] flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                   <div>
                     <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
-                      <span className="font-mono text-xs font-medium text-[var(--text-secondary)] uppercase">
+                      <span className="text-xs font-medium text-[var(--text-secondary)] uppercase">
                         Inspection Stage · Idle
                       </span>
-                      <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                      <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)]">
                         2-Step Pipeline
                       </span>
                     </div>
@@ -739,7 +739,7 @@ export default function ParallaxStudio() {
                             <AudioLines className="h-4 w-4 text-[var(--accent-blue)]" />
                             1. Constraint Synthesizer
                           </span>
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
+                          <span className="text-xs text-[var(--text-muted)]">
                             BRIEF + MIC
                           </span>
                         </div>
@@ -754,7 +754,7 @@ export default function ParallaxStudio() {
                             <Layers className="h-4 w-4 text-[var(--accent-blue)]" />
                             2. Visual Frame Inspector
                           </span>
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
+                          <span className="text-xs text-[var(--text-muted)]">
                             VISION + JSON
                           </span>
                         </div>
@@ -769,7 +769,7 @@ export default function ParallaxStudio() {
                     <span>
                       Tip: Click <strong className="font-semibold text-[var(--text-primary)]">Load sample frame</strong> to test with a 1080×1080 creative containing intentional defects.
                     </span>
-                    <span className="font-mono text-xs text-[var(--text-muted)]">
+                    <span className="text-xs text-[var(--text-muted)]">
                       Auto-saved to Supabase
                     </span>
                   </div>
@@ -782,20 +782,20 @@ export default function ParallaxStudio() {
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold ${
+                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-semibold ${
                               severityTokens(result.overallStatus).badge
                             }`}
                           >
                             {severityTokens(result.overallStatus).icon}
                             OVERALL: {result.overallStatus}
                           </span>
-                          <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                          <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)]">
                             {result.mode === "live-gemini"
                               ? "Live Gemini 2.5 Flash"
                               : "Simulated Demo"}
                           </span>
                           {result.persistedToSupabase && (
-                            <span className="rounded-md border border-[var(--status-pass-border)] bg-[var(--status-pass-bg)] px-2.5 py-1 font-mono text-xs text-[var(--status-pass-fg)]">
+                            <span className="rounded-md border border-[var(--status-pass-border)] bg-[var(--status-pass-bg)] px-2.5 py-1 text-xs text-[var(--status-pass-fg)]">
                               Saved to Supabase
                             </span>
                           )}
@@ -831,7 +831,7 @@ export default function ParallaxStudio() {
                           key={step.step}
                           className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5"
                         >
-                          <div className="flex items-center justify-between font-mono text-xs">
+                          <div className="flex items-center justify-between text-xs">
                             <span className="font-semibold text-[var(--text-primary)]">
                               Step {step.step} · {step.agent}
                             </span>
@@ -851,7 +851,7 @@ export default function ParallaxStudio() {
                   <div className="space-y-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                     {result.voiceTranscript && (
                       <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-4">
-                        <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#1D4ED8] uppercase">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4ED8] uppercase">
                           <FileAudio className="h-4 w-4" />
                           Spoken Voice Override Transcript
                         </div>
@@ -876,12 +876,12 @@ export default function ParallaxStudio() {
                               key={idx}
                               className="flex items-start gap-3 text-sm leading-relaxed text-[var(--text-secondary)]"
                             >
-                              <span className="mt-0.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                              <span className="mt-0.5 text-xs tabular-nums text-[var(--text-muted)]">
                                 {String(idx + 1).padStart(2, "0")}
                               </span>
                               <div className="flex flex-wrap items-center gap-2">
                                 {isOverride && (
-                                  <span className="rounded border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 font-mono text-xs font-semibold text-[#1D4ED8]">
+                                  <span className="rounded border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 text-xs font-semibold text-[#1D4ED8]">
                                     VOICE OVERRIDE
                                   </span>
                                 )}
@@ -907,10 +907,10 @@ export default function ParallaxStudio() {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
                             <div>
-                              <p className="font-mono text-sm font-semibold text-[var(--text-primary)]">
+                              <p className="text-sm font-semibold text-[var(--text-primary)]">
                                 {asset.assetName}
                               </p>
-                              <p className="mt-0.5 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                              <p className="mt-0.5 text-xs tabular-nums text-[var(--text-secondary)]">
                                 {asset.aspectGuess}
                               </p>
                             </div>
@@ -924,12 +924,12 @@ export default function ParallaxStudio() {
                                     }}
                                   />
                                 </div>
-                                <span className="font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+                                <span className="text-xs font-semibold tabular-nums text-[var(--text-primary)]">
                                   {asset.score}/100
                                 </span>
                               </div>
                               <span
-                                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${st.badge}`}
+                                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${st.badge}`}
                               >
                                 {st.icon}
                                 {asset.status}
@@ -950,11 +950,11 @@ export default function ParallaxStudio() {
                                   className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4"
                                 >
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="font-mono text-xs font-semibold text-[var(--text-primary)] uppercase">
+                                    <span className="text-xs font-semibold text-[var(--text-primary)] uppercase">
                                       {issue.category}
                                     </span>
                                     <span
-                                      className={`rounded border px-2 py-0.5 font-mono text-xs font-semibold ${ist.badge}`}
+                                      className={`rounded border px-2 py-0.5 text-xs font-semibold ${ist.badge}`}
                                     >
                                       {issue.severity}
                                     </span>
@@ -963,7 +963,7 @@ export default function ParallaxStudio() {
                                     {issue.finding}
                                   </p>
                                   <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                                    <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
+                                    <span className="text-xs font-semibold text-[var(--text-muted)]">
                                       FIX:
                                     </span>{" "}
                                     {issue.fix}
@@ -1043,14 +1043,14 @@ export default function ParallaxStudio() {
                         {rec.project_name}
                         <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100" />
                       </p>
-                      <p className="mt-1 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                      <p className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">
                         {new Date(rec.created_at).toLocaleString()} ·{" "}
                         {rec.asset_count} asset(s)
                         {rec.voice_transcript ? " · + Voice Override" : ""}
                       </p>
                     </div>
                     <span
-                      className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
+                      className={`rounded-md border px-2.5 py-1 text-xs font-semibold ${
                         severityTokens(rec.overall_status).badge
                       }`}
                     >
@@ -1066,7 +1066,7 @@ export default function ParallaxStudio() {
         {activeTab === "architecture" && (
           <div className="space-y-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="border-b border-[var(--border-hairline)] pb-4">
-              <p className="font-mono text-xs font-medium text-[var(--text-secondary)] uppercase">
+              <p className="text-xs font-medium text-[var(--text-secondary)] uppercase">
                 System Architecture · Domain #9 Multimodal &amp; Real-Time AI
               </p>
               <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
@@ -1104,7 +1104,7 @@ export default function ParallaxStudio() {
                   <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {node.title}
                   </p>
-                  <p className="mt-1 font-mono text-xs font-medium text-[var(--accent-blue)]">
+                  <p className="mt-1 text-xs font-medium text-[var(--accent-blue)]">
                     {node.sub}
                   </p>
                   <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -1129,10 +1129,10 @@ export default function ParallaxStudio() {
           >
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-3">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
                   {lightboxImage.name}
                 </span>
-                <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+                <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-secondary)]">
                   {lightboxImage.width}×{lightboxImage.height}
                 </span>
               </div>

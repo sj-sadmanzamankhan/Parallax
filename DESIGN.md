@@ -48,7 +48,7 @@ Refer to semantic token names in code, never arbitrary ad-hoc hex values.
 | Role | Font Family | Token | Weights | Size / Line-Height | Tracking | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Display & UI** | `Plus Jakarta Sans` | `--font-sans` | `400`, `500`, `600`, `700` | `14px–24px` / `1.5` | `-0.02em` (headings), `0em` (body) | Headers (`16px–24px`), body/findings/inputs (`14px`), buttons (`13px–14px`) |
-| **Technical / Telemetry** | `IBM Plex Mono` | `--font-mono` | `400`, `500`, `600` | `12px–13px` / `1.45` | `+0.01em` | Dimensions (`1080×1080`), ms timings, scores, status badges (minimum `12px`, never `< 12px`) |
+| **Technical / Telemetry** | `IBM Plex Mono` | `--font-ibm-mono` | `400`, `500`, `600` | `12px–13px` / `1.45` | `+0.01em` | Inline code & env snippets only (`supabase/schema.sql`, `.env.local`); UI telemetry uses `Plus Jakarta Sans` with `tabular-nums` |
 
 ---
 
