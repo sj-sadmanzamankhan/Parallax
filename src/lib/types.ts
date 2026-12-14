@@ -1,5 +1,11 @@
 export type AuditSeverity = "PASS" | "FLAG" | "FAIL";
 
+export interface VideoKeyframe {
+  timestampSec: number;
+  mimeType: string;
+  dataBase64: string;
+}
+
 export interface ImagePayload {
   id: string;
   name: string;
@@ -9,6 +15,7 @@ export interface ImagePayload {
   height?: number;
   mediaKind?: "image" | "video";
   durationSec?: number;
+  keyframes?: VideoKeyframe[];
 }
 
 export interface AudioPayload {

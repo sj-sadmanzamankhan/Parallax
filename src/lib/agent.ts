@@ -123,6 +123,10 @@ async function runVisualFrameInspector(
   const t0 = Date.now();
   const assetListText = images
     .map((img, idx) => {
+      if (img.keyframes && img.keyframes.length > 0) {
+        const dur = img.durationSec ? `, ${img.durationSec.toFixed(1)}s` : "";
+        return `Asset ${idx + 1} [VIDEO FILMSTRIP · ${img.keyframes.length} frames]: "${img.name}" (${img.width ?? "?"}x${img.height ?? "?"}${dur})`;
+      }
       const kind = img.mediaKind === "video" ? "VIDEO" : "IMAGE";
       const dur =
         img.mediaKind === "video" && img.durationSec
@@ -153,12 +157,27 @@ Score each asset 0-100. Use status "FAIL" for wrong offer dates/prices, missing 
   ];
 
   for (const img of images) {
-    parts.push({
-      inlineData: {
-        data: img.dataBase64,
-        mimeType: img.mimeType,
-      },
-    });
+    if (img.keyframes && img.keyframes.length > 0) {
+      parts.push({
+        text: `Frames for VIDEO "${img.name}" (${img.keyframes.length} sampled timestamps):`,
+      });
+      for (const kf of img.keyframes) {
+        parts.push({ text: `[${kf.timestampSec.toFixed(1)}s]` });
+        parts.push({
+          inlineData: {
+            data: kf.dataBase64,
+            mimeType: kf.mimeType,
+          },
+        });
+      }
+    } else {
+      parts.push({
+        inlineData: {
+          data: img.dataBase64,
+          mimeType: img.mimeType,
+        },
+      });
+    }
   }
 
   const response = await generateWithFallback(ai, {

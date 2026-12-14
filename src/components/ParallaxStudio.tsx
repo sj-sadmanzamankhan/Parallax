@@ -119,10 +119,7 @@ function captureVideoPosterAndMeta(objectUrl: string): Promise<{
   });
 }
 
-async function extractVideoKeyframes(
-  file: File,
-  maxFrames: number
-): Promise<LocalImage[]> {
+async function extractVideoFilmstrip(file: File): Promise<LocalImage> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const video = document.createElement("video");
@@ -137,48 +134,50 @@ async function extractVideoKeyframes(
     });
 
     const duration = Math.max(video.duration || 1, 0.5);
-    const count = Math.max(1, Math.min(maxFrames, 4));
-    const fractions =
-      count === 1
-        ? [0.5]
-        : count === 2
-          ? [0.1, 0.9]
-          : count === 3
-            ? [0.1, 0.5, 0.95]
-            : [0.08, 0.38, 0.68, 0.95];
-
+    const frameCount = 10;
     const scale = Math.min(
       1,
-      1080 / Math.max(video.videoWidth || 1080, video.videoHeight || 1080)
+      720 / Math.max(video.videoWidth || 720, video.videoHeight || 720)
     );
-    const w = Math.max(1, Math.round((video.videoWidth || 1080) * scale));
-    const h = Math.max(1, Math.round((video.videoHeight || 1080) * scale));
+    const w = Math.max(1, Math.round((video.videoWidth || 720) * scale));
+    const h = Math.max(1, Math.round((video.videoHeight || 720) * scale));
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
 
-    const frames: LocalImage[] = [];
-    for (let i = 0; i < fractions.length; i++) {
-      const t = Math.min(duration - 0.05, Math.max(0, duration * fractions[i]));
+    const keyframes: NonNullable<ImagePayload["keyframes"]> = [];
+    let posterUrl = "";
+
+    for (let i = 0; i < frameCount; i++) {
+      const frac = 0.04 + (i / (frameCount - 1)) * 0.92;
+      const t = Math.min(duration - 0.05, Math.max(0, duration * frac));
       await new Promise<void>((resolve) => {
         video.onseeked = () => resolve();
         video.currentTime = t;
       });
       ctx?.drawImage(video, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-      frames.push({
-        id: `${file.name}-kf${i}-${Date.now()}`,
-        name: `${file.name} @ ${t.toFixed(1)}s`,
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      if (i === 0) posterUrl = dataUrl;
+      keyframes.push({
+        timestampSec: Number(t.toFixed(1)),
         mimeType: "image/jpeg",
         dataBase64: dataUrl.split(",")[1] || "",
-        previewUrl: dataUrl,
-        width: video.videoWidth || w,
-        height: video.videoHeight || h,
-        mediaKind: "image",
       });
     }
-    return frames;
+
+    return {
+      id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: file.name,
+      mimeType: "image/jpeg",
+      dataBase64: keyframes[0]?.dataBase64 || "",
+      previewUrl: posterUrl,
+      width: video.videoWidth || w,
+      height: video.videoHeight || h,
+      mediaKind: "video",
+      durationSec: duration,
+      keyframes,
+    };
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
@@ -340,9 +339,9 @@ export default function ParallaxStudio() {
             URL.revokeObjectURL(videoUrl);
             remaining -= 1;
           } else {
-            const keyframes = await extractVideoKeyframes(file, remaining);
-            parsed.push(...keyframes);
-            remaining -= keyframes.length;
+            const filmstrip = await extractVideoFilmstrip(file);
+            parsed.push(filmstrip);
+            remaining -= 1;
           }
         } catch {
           setErrorMsg(
@@ -514,6 +513,7 @@ export default function ParallaxStudio() {
               height,
               mediaKind,
               durationSec,
+              keyframes,
             }) => ({
               id,
               name,
@@ -523,6 +523,7 @@ export default function ParallaxStudio() {
               height,
               mediaKind,
               durationSec,
+              keyframes,
             })
           ),
           audio: audioPayload,
@@ -728,7 +729,7 @@ export default function ParallaxStudio() {
                       Click to upload or drag and drop images or videos
                     </p>
                     <p className="text-[13px] text-[#6B7280]">
-                      Images (PNG/JPG/WEBP) or Video (MP4/WEBM · auto-keyframes if &gt; 3 MB)
+                      Images (PNG/JPG/WEBP) or Video (MP4/WEBM · 10-frame filmstrip if &gt; 3 MB)
                     </p>
                   </div>
                   <input
@@ -780,9 +781,11 @@ export default function ParallaxStudio() {
                             </p>
                             <p className="text-[13px] tabular-nums text-[#6B7280]">
                               {img.width} × {img.height} px
-                              {img.mediaKind === "video" && img.durationSec
-                                ? ` · ${img.durationSec.toFixed(1)}s video`
-                                : ""}
+                              {img.keyframes?.length
+                                ? ` · ${img.durationSec?.toFixed(1)}s (${img.keyframes.length} frames)`
+                                : img.mediaKind === "video" && img.durationSec
+                                  ? ` · ${img.durationSec.toFixed(1)}s video`
+                                  : ""}
                             </p>
                           </div>
                         </button>
@@ -1002,13 +1005,33 @@ export default function ParallaxStudio() {
                     className="cursor-pointer overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]"
                     title="Click to open full-size preview"
                   >
-                    {activePreviewImage.mediaKind === "video" ? (
+                    {activePreviewImage.mediaKind === "video" &&
+                    !activePreviewImage.keyframes?.length ? (
                       <video
                         controls
                         src={`data:${activePreviewImage.mimeType};base64,${activePreviewImage.dataBase64}`}
                         className="max-h-[460px] w-full bg-[#111827]"
                         onClick={(e) => e.stopPropagation()}
                       />
+                    ) : activePreviewImage.keyframes?.length ? (
+                      <div className="grid grid-cols-5 gap-2 bg-[#F3F4F6] p-3">
+                        {activePreviewImage.keyframes.map((kf, idx) => (
+                          <div
+                            key={idx}
+                            className="overflow-hidden rounded border border-[#E5E7EB] bg-[#FFFFFF]"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={`data:${kf.mimeType};base64,${kf.dataBase64}`}
+                              alt={`${activePreviewImage.name} at ${kf.timestampSec}s`}
+                              className="h-24 w-full object-cover"
+                            />
+                            <p className="px-1.5 py-0.5 text-center text-[11px] tabular-nums text-[#4B5563]">
+                              {kf.timestampSec.toFixed(1)}s
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     ) : (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -1415,21 +1438,45 @@ export default function ParallaxStudio() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex max-h-[80vh] items-center justify-center bg-[#F9FAFB] p-5">
-              {lightboxImage.mediaKind === "video" ? (
-                <video
-                  controls
-                  autoPlay
-                  src={`data:${lightboxImage.mimeType};base64,${lightboxImage.dataBase64}`}
-                  className="max-h-[75vh] max-w-full rounded border border-[#E5E7EB] bg-[#111827]"
-                />
+            <div className="max-h-[80vh] overflow-y-auto bg-[#F9FAFB] p-5">
+              {lightboxImage.mediaKind === "video" &&
+              !lightboxImage.keyframes?.length ? (
+                <div className="flex justify-center">
+                  <video
+                    controls
+                    autoPlay
+                    src={`data:${lightboxImage.mimeType};base64,${lightboxImage.dataBase64}`}
+                    className="max-h-[75vh] max-w-full rounded border border-[#E5E7EB] bg-[#111827]"
+                  />
+                </div>
+              ) : lightboxImage.keyframes?.length ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                  {lightboxImage.keyframes.map((kf, idx) => (
+                    <div
+                      key={idx}
+                      className="overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`data:${kf.mimeType};base64,${kf.dataBase64}`}
+                        alt={`${lightboxImage.name} at ${kf.timestampSec}s`}
+                        className="aspect-square w-full object-cover"
+                      />
+                      <p className="border-t border-[#E5E7EB] px-2 py-1 text-center text-xs font-medium tabular-nums text-[#374151]">
+                        {kf.timestampSec.toFixed(1)}s
+                      </p>
+                    </div>
+                  ))}
+                </div>
               ) : (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={lightboxImage.previewUrl}
-                  alt={lightboxImage.name}
-                  className="max-h-[75vh] max-w-full rounded border border-[#E5E7EB] object-contain"
-                />
+                <div className="flex justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={lightboxImage.previewUrl}
+                    alt={lightboxImage.name}
+                    className="max-h-[75vh] max-w-full rounded border border-[#E5E7EB] object-contain"
+                  />
+                </div>
               )}
             </div>
           </div>
