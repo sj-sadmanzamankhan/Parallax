@@ -470,6 +470,21 @@ export default function ParallaxStudio() {
     });
   };
 
+  const runAuditRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        if (activeTab === "inspector" && !isRunning) {
+          e.preventDefault();
+          runAuditRef.current();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeTab, isRunning]);
+
   const runAudit = async () => {
     setErrorMsg(null);
     if (images.length === 0) {
@@ -528,6 +543,10 @@ export default function ParallaxStudio() {
       setIsRunning(false);
     }
   };
+
+  useEffect(() => {
+    runAuditRef.current = runAudit;
+  });
 
   const copyChecklist = async () => {
     if (!result) return;
@@ -896,7 +915,18 @@ export default function ParallaxStudio() {
               )}
 
               {/* Primary Action Row */}
-              <div className="flex items-center justify-end gap-3 border-t border-[#E5E7EB] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5">
+                <span className="text-[13px] text-[#6B7280]">
+                  Tip: Press{" "}
+                  <kbd className="rounded border border-[#D1D5DB] bg-[#F9FAFB] px-1.5 py-0.5 text-xs font-medium text-[#374151]">
+                    Ctrl
+                  </kbd>{" "}
+                  +{" "}
+                  <kbd className="rounded border border-[#D1D5DB] bg-[#F9FAFB] px-1.5 py-0.5 text-xs font-medium text-[#374151]">
+                    Enter
+                  </kbd>{" "}
+                  to run
+                </span>
                 <button
                   type="button"
                   disabled={isRunning}
