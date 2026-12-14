@@ -429,7 +429,7 @@ export default function ParallaxStudio() {
                     geminiConfigured ? "bg-[#12B76A]" : "bg-[#F79009]"
                   }`}
                 />
-                {geminiConfigured ? "Gemini 2.5 Flash Live" : "Simulated Demo Mode"}
+                {geminiConfigured ? "Gemini 3.1 Flash Lite Live" : "Simulated Demo Mode"}
               </span>
 
               <span className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-1.5 text-[13px] font-medium text-[#374151]">
@@ -867,7 +867,7 @@ export default function ParallaxStudio() {
                         </span>
                         <span className="text-[13px] text-[#4B5563]">
                           {result.mode === "live-gemini"
-                            ? "Live Gemini 2.5 Flash"
+                            ? "Live Gemini 3.1 Flash Lite"
                             : "Simulated Demo"}
                         </span>
                         {result.persistedToSupabase && (
@@ -1135,7 +1135,7 @@ export default function ParallaxStudio() {
                 },
                 {
                   title: "02. Agent 1: Synthesizer",
-                  sub: "@google/genai · gemini-2.5-flash",
+                  sub: "@google/genai · gemini-3.1-flash-lite",
                   desc: "Fuses spoken audio + written brief simultaneously, prioritizing voice overrides into structured QA rules.",
                 },
                 {

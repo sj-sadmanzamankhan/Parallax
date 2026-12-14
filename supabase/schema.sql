@@ -29,3 +29,7 @@ drop policy if exists "Allow public insert qa_audits" on public.qa_audits;
 create policy "Allow public insert qa_audits"
   on public.qa_audits for insert
   with check (true);
+
+-- Grant table privileges for publishable / anon API keys
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.qa_audits to anon, authenticated;

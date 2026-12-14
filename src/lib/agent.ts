@@ -8,7 +8,35 @@ import type {
   ParallaxAuditResponse,
 } from "./types";
 
-const MODEL_ID = "gemini-2.5-flash";
+const MODEL_ID = "gemini-3.1-flash-lite";
+const MODEL_CANDIDATES = [
+  MODEL_ID,
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-3.7-flash",
+] as const;
+
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  params: Omit<Parameters<GoogleGenAI["models"]["generateContent"]>[0], "model">
+) {
+  let lastError: unknown;
+  for (const model of MODEL_CANDIDATES) {
+    try {
+      return await ai.models.generateContent({ ...params, model });
+    } catch (err) {
+      lastError = err;
+      const status =
+        typeof err === "object" && err !== null && "status" in err
+          ? Number((err as { status?: unknown }).status)
+          : undefined;
+      if (status !== 503 && status !== 429 && status !== 404) {
+        throw err;
+      }
+    }
+  }
+  throw lastError;
+}
 
 export function isGeminiConfigured(): boolean {
   const key = process.env.GEMINI_API_KEY;
@@ -56,8 +84,7 @@ ${briefText.trim() || "(No written brief provided — rely on voice note.)"}`,
     });
   }
 
-  const response = await ai.models.generateContent({
-    model: MODEL_ID,
+  const response = await generateWithFallback(ai, {
     contents: [{ role: "user", parts }],
     config: {
       responseMimeType: "application/json",
@@ -130,8 +157,7 @@ Score each asset 0-100. Use status "FAIL" for wrong offer dates/prices, missing 
     });
   }
 
-  const response = await ai.models.generateContent({
-    model: MODEL_ID,
+  const response = await generateWithFallback(ai, {
     contents: [{ role: "user", parts }],
     config: {
       responseMimeType: "application/json",
