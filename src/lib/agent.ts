@@ -8,12 +8,11 @@ import type {
   ParallaxAuditResponse,
 } from "./types";
 
-const MODEL_ID = "gemini-3.1-flash-lite";
+const MODEL_ID = "gemini-4-hydrogen";
 const MODEL_CANDIDATES = [
   MODEL_ID,
   "gemini-3.5-flash-lite",
-  "gemini-3.8-flash",
-  "gemini-3.7-flash",
+  "gemini-3.1-flash-lite",
 ] as const;
 
 async function generateWithFallback(
