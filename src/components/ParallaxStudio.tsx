@@ -220,6 +220,7 @@ export default function ParallaxStudio() {
   const [isRunning, setIsRunning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<ParallaxAuditResponse | null>(null);
+  const [loadedFromHistory, setLoadedFromHistory] = useState(false);
   const [copiedChecklist, setCopiedChecklist] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -534,6 +535,7 @@ export default function ParallaxStudio() {
         throw new Error(data.error || "Audit failed");
       }
       setResult(data as ParallaxAuditResponse);
+      setLoadedFromHistory(false);
       setOutputTab("report");
       refreshStatusAndHistory();
     } catch (err) {
@@ -576,6 +578,7 @@ export default function ParallaxStudio() {
       fixChecklist: rec.fix_checklist,
       agentTrace: rec.agent_trace,
     });
+    setLoadedFromHistory(true);
     setActiveTab("inspector");
     setOutputTab("report");
   };
@@ -1094,6 +1097,11 @@ export default function ParallaxStudio() {
 
               {result && outputTab === "report" && (
                 <div className="mt-5 space-y-6">
+                  {loadedFromHistory && (
+                    <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 text-[13px] text-[#4B5563]">
+                      Loaded from Audit History — original media files are not stored in Supabase.
+                    </div>
+                  )}
                   {/* Overall Verdict Strip */}
                   <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-5 py-4">
                     <div>

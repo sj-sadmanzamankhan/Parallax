@@ -113,6 +113,32 @@ ${briefText.trim() || "(No written brief provided — rely on voice note.)"}`,
   };
 }
 
+function formatAspectHint(width?: number, height?: number): string {
+  if (!width || !height || width <= 0 || height <= 0) return "unknown";
+  const ratio = width / height;
+  const presets: Array<[string, number]> = [
+    ["1:1", 1],
+    ["4:5", 4 / 5],
+    ["9:16", 9 / 16],
+    ["16:9", 16 / 9],
+    ["3:4", 3 / 4],
+    ["4:3", 4 / 3],
+    ["2:3", 2 / 3],
+  ];
+  let bestLabel = `${width}:${height}`;
+  let bestDiff = Infinity;
+  for (const [label, target] of presets) {
+    const diff = Math.abs(ratio - target);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestLabel = label;
+    }
+  }
+  return bestDiff <= 0.08
+    ? `${width}×${height} (${bestLabel})`
+    : `${width}×${height}`;
+}
+
 async function runVisualFrameInspector(
   ai: GoogleGenAI,
   projectName: string,
@@ -122,16 +148,17 @@ async function runVisualFrameInspector(
   const t0 = Date.now();
   const assetListText = images
     .map((img, idx) => {
+      const dims = formatAspectHint(img.width, img.height);
       if (img.keyframes && img.keyframes.length > 0) {
         const dur = img.durationSec ? `, ${img.durationSec.toFixed(1)}s` : "";
-        return `Asset ${idx + 1} [VIDEO FILMSTRIP · ${img.keyframes.length} frames]: "${img.name}" (${img.width ?? "?"}x${img.height ?? "?"}${dur})`;
+        return `Asset ${idx + 1} [VIDEO FILMSTRIP · ${img.keyframes.length} frames]: "${img.name}" (${dims}${dur})`;
       }
       const kind = img.mediaKind === "video" ? "VIDEO" : "IMAGE";
       const dur =
         img.mediaKind === "video" && img.durationSec
           ? `, ${img.durationSec.toFixed(1)}s`
           : "";
-      return `Asset ${idx + 1} [${kind}]: "${img.name}" (${img.width ?? "?"}x${img.height ?? "?"}${dur}, ${img.mimeType})`;
+      return `Asset ${idx + 1} [${kind}]: "${img.name}" (${dims}${dur}, ${img.mimeType})`;
     })
     .join("\n");
 
@@ -150,7 +177,7 @@ ${extractedRules.map((r, i) => `${i + 1}. ${r}`).join("\n")}
 Uploaded Assets (in order):
 ${assetListText}
 
-Return one entry in "assetResults" per uploaded asset, keeping "assetName" exact.
+Return one entry in "assetResults" per uploaded asset, keeping "assetName" exact and setting "aspectGuess" to the exact dimensions/ratio provided above.
 Score each asset 0-100. Use status "FAIL" for wrong offer dates/prices, missing required disclaimers, or broken/unreadable copy; "FLAG" for minor layout/crop/contrast warnings; "PASS" when all rules are cleanly met.`,
     },
   ];
