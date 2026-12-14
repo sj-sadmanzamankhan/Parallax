@@ -122,10 +122,14 @@ async function runVisualFrameInspector(
 ): Promise<{ data: Step2Result; durationMs: number }> {
   const t0 = Date.now();
   const assetListText = images
-    .map(
-      (img, idx) =>
-        `Asset ${idx + 1}: "${img.name}" (${img.width ?? "?"}x${img.height ?? "?"}, ${img.mimeType})`
-    )
+    .map((img, idx) => {
+      const kind = img.mediaKind === "video" ? "VIDEO" : "IMAGE";
+      const dur =
+        img.mediaKind === "video" && img.durationSec
+          ? `, ${img.durationSec.toFixed(1)}s`
+          : "";
+      return `Asset ${idx + 1} [${kind}]: "${img.name}" (${img.width ?? "?"}x${img.height ?? "?"}${dur}, ${img.mimeType})`;
+    })
     .join("\n");
 
   const parts: Array<
@@ -133,8 +137,8 @@ async function runVisualFrameInspector(
   > = [
     {
       text: `You are Agent 2 (Visual Frame Inspector) inside Parallax, a multimodal creative QA studio.
-Inspect each uploaded creative carefully against EVERY synthesized QA rule below.
-Be honest, specific, and visual—check exact offer numbers/dates, legal disclaimers, element overlap, awkward crops or AI artifacts, and text contrast/readability.
+Inspect each uploaded creative (static image or video ad clip) carefully against EVERY synthesized QA rule below.
+Be honest, specific, and visual—check exact offer numbers/dates, legal disclaimers (including video end-cards/final seconds), element overlap, awkward crops or AI artifacts, and text contrast/readability.
 
 Project: ${projectName}
 Synthesized QA Rules:

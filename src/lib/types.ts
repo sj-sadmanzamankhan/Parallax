@@ -7,6 +7,8 @@ export interface ImagePayload {
   dataBase64: string;
   width?: number;
   height?: number;
+  mediaKind?: "image" | "video";
+  durationSec?: number;
 }
 
 export interface AudioPayload {

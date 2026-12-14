@@ -21,6 +21,7 @@ import {
   Square,
   Trash2,
   Upload,
+  Video,
   X,
   XCircle,
 } from "lucide-react";
@@ -69,6 +70,8 @@ function severityTokens(severity: AuditSeverity) {
   }
 }
 
+const MAX_DIRECT_VIDEO_BYTES = 3 * 1024 * 1024; // 3 MB keeps total payload under Vercel 4.5 MB limit
+
 function readImageDimensions(
   dataUrl: string
 ): Promise<{ width: number; height: number }> {
@@ -78,6 +81,107 @@ function readImageDimensions(
     img.onerror = () => resolve({ width: 0, height: 0 });
     img.src = dataUrl;
   });
+}
+
+function captureVideoPosterAndMeta(objectUrl: string): Promise<{
+  width: number;
+  height: number;
+  durationSec: number;
+  posterUrl: string;
+}> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.src = objectUrl;
+
+    video.onloadedmetadata = () => {
+      const targetTime = Math.min(0.4, (video.duration || 1) * 0.1);
+      video.currentTime = targetTime;
+    };
+
+    video.onseeked = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 1080;
+      canvas.height = video.videoHeight || 1080;
+      const ctx = canvas.getContext("2d");
+      ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
+      resolve({
+        width: video.videoWidth || 0,
+        height: video.videoHeight || 0,
+        durationSec: video.duration || 0,
+        posterUrl: canvas.toDataURL("image/jpeg", 0.85),
+      });
+    };
+
+    video.onerror = () => reject(new Error("Could not decode video file."));
+  });
+}
+
+async function extractVideoKeyframes(
+  file: File,
+  maxFrames: number
+): Promise<LocalImage[]> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const video = document.createElement("video");
+    video.preload = "auto";
+    video.muted = true;
+    video.playsInline = true;
+    video.src = objectUrl;
+
+    await new Promise<void>((resolve, reject) => {
+      video.onloadedmetadata = () => resolve();
+      video.onerror = () => reject(new Error("Could not decode video file."));
+    });
+
+    const duration = Math.max(video.duration || 1, 0.5);
+    const count = Math.max(1, Math.min(maxFrames, 4));
+    const fractions =
+      count === 1
+        ? [0.5]
+        : count === 2
+          ? [0.1, 0.9]
+          : count === 3
+            ? [0.1, 0.5, 0.95]
+            : [0.08, 0.38, 0.68, 0.95];
+
+    const scale = Math.min(
+      1,
+      1080 / Math.max(video.videoWidth || 1080, video.videoHeight || 1080)
+    );
+    const w = Math.max(1, Math.round((video.videoWidth || 1080) * scale));
+    const h = Math.max(1, Math.round((video.videoHeight || 1080) * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    const frames: LocalImage[] = [];
+    for (let i = 0; i < fractions.length; i++) {
+      const t = Math.min(duration - 0.05, Math.max(0, duration * fractions[i]));
+      await new Promise<void>((resolve) => {
+        video.onseeked = () => resolve();
+        video.currentTime = t;
+      });
+      ctx?.drawImage(video, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      frames.push({
+        id: `${file.name}-kf${i}-${Date.now()}`,
+        name: `${file.name} @ ${t.toFixed(1)}s`,
+        mimeType: "image/jpeg",
+        dataBase64: dataUrl.split(",")[1] || "",
+        previewUrl: dataUrl,
+        width: video.videoWidth || w,
+        height: video.videoHeight || h,
+        mediaKind: "image",
+      });
+    }
+    return frames;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function blobToBase64(blob: Blob): Promise<string> {
@@ -177,31 +281,75 @@ export default function ParallaxStudio() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxImage]);
 
-  const handleImageFiles = async (fileList: FileList | null) => {
+  const handleMediaFiles = async (fileList: FileList | null) => {
     if (!fileList) return;
     setErrorMsg(null);
-    const remaining = Math.max(0, 4 - images.length);
-    const selected = Array.from(fileList).slice(0, remaining);
+    let remaining = Math.max(0, 4 - images.length);
+    if (remaining === 0) {
+      setErrorMsg("Maximum of 4 creative slots reached. Remove an asset to add more.");
+      return;
+    }
 
     const parsed: LocalImage[] = [];
-    for (const file of selected) {
-      if (!file.type.startsWith("image/")) continue;
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const dims = await readImageDimensions(dataUrl);
-      parsed.push({
-        id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: file.name,
-        mimeType: file.type,
-        dataBase64: dataUrl.split(",")[1] || "",
-        previewUrl: dataUrl,
-        width: dims.width,
-        height: dims.height,
-      });
+    for (const file of Array.from(fileList)) {
+      if (remaining <= 0) break;
+
+      if (file.type.startsWith("image/")) {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const dims = await readImageDimensions(dataUrl);
+        parsed.push({
+          id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name,
+          mimeType: file.type,
+          dataBase64: dataUrl.split(",")[1] || "",
+          previewUrl: dataUrl,
+          width: dims.width,
+          height: dims.height,
+          mediaKind: "image",
+        });
+        remaining -= 1;
+      } else if (file.type.startsWith("video/")) {
+        try {
+          if (
+            file.size <= MAX_DIRECT_VIDEO_BYTES &&
+            (file.type === "video/mp4" || file.type === "video/webm")
+          ) {
+            const videoUrl = URL.createObjectURL(file);
+            const [meta, base64] = await Promise.all([
+              captureVideoPosterAndMeta(videoUrl),
+              blobToBase64(file),
+            ]);
+            parsed.push({
+              id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              name: file.name,
+              mimeType: file.type,
+              dataBase64: base64,
+              previewUrl: meta.posterUrl,
+              width: meta.width,
+              height: meta.height,
+              mediaKind: "video",
+              durationSec: meta.durationSec,
+            });
+            // Store object URL on previewUrl? Keep posterUrl for <img> thumbnail and use dataUrl for <video> playback
+            parsed[parsed.length - 1].previewUrl = meta.posterUrl;
+            URL.revokeObjectURL(videoUrl);
+            remaining -= 1;
+          } else {
+            const keyframes = await extractVideoKeyframes(file, remaining);
+            parsed.push(...keyframes);
+            remaining -= keyframes.length;
+          }
+        } catch {
+          setErrorMsg(
+            `Could not process video "${file.name}". Try MP4 or WEBM.`
+          );
+        }
+      }
     }
     setImages((prev) => [...prev, ...parsed]);
   };
@@ -341,14 +489,27 @@ export default function ParallaxStudio() {
         body: JSON.stringify({
           projectName,
           briefText,
-          images: images.map(({ id, name, mimeType, dataBase64, width, height }) => ({
-            id,
-            name,
-            mimeType,
-            dataBase64,
-            width,
-            height,
-          })),
+          images: images.map(
+            ({
+              id,
+              name,
+              mimeType,
+              dataBase64,
+              width,
+              height,
+              mediaKind,
+              durationSec,
+            }) => ({
+              id,
+              name,
+              mimeType,
+              dataBase64,
+              width,
+              height,
+              mediaKind,
+              durationSec,
+            })
+          ),
           audio: audioPayload,
         }),
       });
@@ -518,7 +679,7 @@ export default function ParallaxStudio() {
                       Creative Assets ({images.length}/4)
                     </label>
                     <p className="mt-0.5 text-[13px] text-[#6B7280]">
-                      PNG, JPG, or WEBP exports to inspect.
+                      PNG, JPG, WEBP, MP4, or WEBM exports (up to 4 slots).
                     </p>
                   </div>
                   <button
@@ -535,7 +696,7 @@ export default function ParallaxStudio() {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.preventDefault();
-                    handleImageFiles(e.dataTransfer.files);
+                    handleMediaFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
                   className="mt-2.5 flex cursor-pointer items-center gap-3.5 rounded-lg border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-4 transition-colors hover:border-[#111827] hover:bg-[#F3F4F6]"
@@ -545,19 +706,19 @@ export default function ParallaxStudio() {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-[#111827]">
-                      Click to upload or drag and drop frames
+                      Click to upload or drag and drop images or videos
                     </p>
                     <p className="text-[13px] text-[#6B7280]">
-                      Up to 4 creatives · 1080×1080, 1080×1920, 1080×1350
+                      Images (PNG/JPG/WEBP) or Video (MP4/WEBM · auto-keyframes if &gt; 3 MB)
                     </p>
                   </div>
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/*,video/mp4,video/webm,video/quicktime"
                     multiple
                     className="hidden"
-                    onChange={(e) => handleImageFiles(e.target.files)}
+                    onChange={(e) => handleMediaFiles(e.target.files)}
                   />
                 </div>
 
@@ -574,21 +735,35 @@ export default function ParallaxStudio() {
                       >
                         <button
                           type="button"
-                          onClick={() => setSelectedPreviewIdx(idx)}
-                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                          onClick={() => {
+                            setSelectedPreviewIdx(idx);
+                            setLightboxImage(img);
+                          }}
+                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                          title="Click to preview"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={img.previewUrl}
-                            alt={img.name}
-                            className="h-11 w-11 shrink-0 rounded border border-[#E5E7EB] object-cover"
-                          />
+                          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded border border-[#E5E7EB] bg-[#F3F4F6]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={img.previewUrl}
+                              alt={img.name}
+                              className="h-full w-full object-cover"
+                            />
+                            {img.mediaKind === "video" && (
+                              <span className="absolute right-0.5 bottom-0.5 rounded bg-[#111827]/80 p-0.5 text-white">
+                                <Video className="h-2.5 w-2.5" />
+                              </span>
+                            )}
+                          </div>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-[#111827]">
                               {img.name}
                             </p>
                             <p className="text-[13px] tabular-nums text-[#6B7280]">
                               {img.width} × {img.height} px
+                              {img.mediaKind === "video" && img.durationSec
+                                ? ` · ${img.durationSec.toFixed(1)}s video`
+                                : ""}
                             </p>
                           </div>
                         </button>
@@ -789,16 +964,29 @@ export default function ParallaxStudio() {
                 )}
               </div>
 
-              {/* Hero Asset Preview Stage (always visible when an image is loaded) */}
+              {/* Hero Asset Preview Stage (always visible when an image/video is loaded before running) */}
               {activePreviewImage && !result && (
                 <div className="mt-5">
-                  <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={activePreviewImage.previewUrl}
-                      alt={activePreviewImage.name}
-                      className="max-h-[460px] w-full object-contain bg-[#F3F4F6]"
-                    />
+                  <div
+                    onClick={() => setLightboxImage(activePreviewImage)}
+                    className="cursor-pointer overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]"
+                    title="Click to open full-size preview"
+                  >
+                    {activePreviewImage.mediaKind === "video" ? (
+                      <video
+                        controls
+                        src={`data:${activePreviewImage.mimeType};base64,${activePreviewImage.dataBase64}`}
+                        className="max-h-[460px] w-full bg-[#111827]"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={activePreviewImage.previewUrl}
+                        alt={activePreviewImage.name}
+                        className="max-h-[460px] w-full object-contain bg-[#F3F4F6]"
+                      />
+                    )}
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-[#4B5563]">
                     <span className="font-medium text-[#111827]">
@@ -1198,12 +1386,21 @@ export default function ParallaxStudio() {
               </button>
             </div>
             <div className="flex max-h-[80vh] items-center justify-center bg-[#F9FAFB] p-5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={lightboxImage.previewUrl}
-                alt={lightboxImage.name}
-                className="max-h-[75vh] max-w-full rounded border border-[#E5E7EB] object-contain"
-              />
+              {lightboxImage.mediaKind === "video" ? (
+                <video
+                  controls
+                  autoPlay
+                  src={`data:${lightboxImage.mimeType};base64,${lightboxImage.dataBase64}`}
+                  className="max-h-[75vh] max-w-full rounded border border-[#E5E7EB] bg-[#111827]"
+                />
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={lightboxImage.previewUrl}
+                  alt={lightboxImage.name}
+                  className="max-h-[75vh] max-w-full rounded border border-[#E5E7EB] object-contain"
+                />
+              )}
             </div>
           </div>
         </div>
