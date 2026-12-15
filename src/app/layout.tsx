@@ -30,7 +30,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} ${ibmPlexMono.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full bg-[#0B0F17] text-[#F1F5F9] font-sans selection:bg-[#38BDF8]/25 selection:text-[#F1F5F9]">
+      <body className="min-h-full bg-[#0A0A0A] text-[#F5F5F5] font-sans selection:bg-[#87CEFA]/25 selection:text-[#F5F5F5]">
         {children}
       </body>
     </html>
