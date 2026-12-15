@@ -25,12 +25,14 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import type {
-  AudioPayload,
-  AuditSeverity,
-  ImagePayload,
-  ParallaxAuditResponse,
-  SavedAuditRecord,
+import {
+  GEMINI_MODEL_OPTIONS,
+  type AudioPayload,
+  type AuditSeverity,
+  type GeminiModelId,
+  type ImagePayload,
+  type ParallaxAuditResponse,
+  type SavedAuditRecord,
 } from "@/lib/types";
 
 interface LocalImage extends ImagePayload {
@@ -204,6 +206,8 @@ export default function ParallaxStudio() {
 
   const [geminiConfigured, setGeminiConfigured] = useState<boolean>(false);
   const [supabaseConfigured, setSupabaseConfigured] = useState<boolean>(false);
+  const [selectedModel, setSelectedModel] =
+    useState<GeminiModelId>("gemini-4-hydrogen");
   const [history, setHistory] = useState<SavedAuditRecord[]>([]);
 
   const [projectName, setProjectName] = useState(SAMPLE_PROJECT_NAME);
@@ -564,6 +568,7 @@ export default function ParallaxStudio() {
             })
           ),
           audio: audioPayload,
+          model: selectedModel,
         }),
       });
       const data = await res.json();
@@ -661,16 +666,32 @@ export default function ParallaxStudio() {
             </nav>
           </div>
 
-          <div className="hidden items-center gap-4 text-[13px] text-[#6B7280] sm:flex">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="hidden items-center gap-3 text-[13px] text-[#6B7280] sm:flex">
+            <label htmlFor="model-select" className="sr-only">
+              Gemini Model
+            </label>
+            <div className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1">
               <span
-                className={`h-2 w-2 rounded-full ${
+                className={`h-2 w-2 shrink-0 rounded-full ${
                   geminiConfigured ? "bg-[#12B76A]" : "bg-[#F79009]"
                 }`}
               />
-              {geminiConfigured ? "Gemini 4 Hydrogen" : "Simulated"}
-            </span>
-            <span className="text-[#E5E7EB]">|</span>
+              <select
+                id="model-select"
+                value={selectedModel}
+                onChange={(e) =>
+                  setSelectedModel(e.target.value as GeminiModelId)
+                }
+                disabled={!geminiConfigured}
+                className="cursor-pointer bg-transparent text-[13px] font-medium text-[#111827] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {GEMINI_MODEL_OPTIONS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
             <span className="inline-flex items-center gap-1.5">
               <Database className="h-3.5 w-3.5" />
               {supabaseConfigured ? "Supabase Synced" : "Unlinked"}
@@ -1161,7 +1182,7 @@ export default function ParallaxStudio() {
                         </span>
                         <span className="text-[13px] text-[#4B5563]">
                           {result.mode === "live-gemini"
-                            ? "Live Gemini 4 Hydrogen"
+                            ? `Live · ${result.modelUsed ?? "gemini-4-hydrogen"}`
                             : "Simulated Demo"}
                         </span>
                         {result.persistedToSupabase && (

@@ -8,6 +8,7 @@ interface AuditRequestBody {
   briefText?: string;
   images?: ImagePayload[];
   audio?: AudioPayload | null;
+  model?: string;
 }
 
 export async function POST(req: Request) {
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
       briefText,
       images,
       audio,
+      model: body.model,
     });
 
     let persistedToSupabase = false;

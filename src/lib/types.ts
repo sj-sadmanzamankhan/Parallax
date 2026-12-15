@@ -1,5 +1,14 @@
 export type AuditSeverity = "PASS" | "FLAG" | "FAIL";
 
+export const GEMINI_MODEL_OPTIONS = [
+  { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
+  { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite (Fast)" },
+  { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash Lite (Fastest)" },
+  { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+] as const;
+
+export type GeminiModelId = (typeof GEMINI_MODEL_OPTIONS)[number]["id"];
+
 export interface VideoKeyframe {
   timestampSec: number;
   mimeType: string;
@@ -57,6 +66,7 @@ export interface ParallaxAuditResponse {
   id?: string;
   createdAt: string;
   mode: "live-gemini" | "simulated-demo";
+  modelUsed?: string;
   persistedToSupabase: boolean;
   projectName: string;
   overallStatus: AuditSeverity;

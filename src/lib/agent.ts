@@ -1,28 +1,44 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import type {
-  AgentStep,
-  AssetAuditResult,
-  AudioPayload,
-  AuditSeverity,
-  ImagePayload,
-  ParallaxAuditResponse,
+import {
+  GEMINI_MODEL_OPTIONS,
+  type AgentStep,
+  type AssetAuditResult,
+  type AudioPayload,
+  type AuditSeverity,
+  type GeminiModelId,
+  type ImagePayload,
+  type ParallaxAuditResponse,
 } from "./types";
 
-const MODEL_ID = "gemini-4-hydrogen";
-const MODEL_CANDIDATES = [
-  MODEL_ID,
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-] as const;
+const DEFAULT_MODEL_ID: GeminiModelId = "gemini-4-hydrogen";
+const VALID_MODEL_IDS = new Set<string>(GEMINI_MODEL_OPTIONS.map((m) => m.id));
+
+function buildModelOrder(preferred?: string): string[] {
+  const base: string[] = [
+    DEFAULT_MODEL_ID,
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+  ];
+  if (preferred && VALID_MODEL_IDS.has(preferred)) {
+    return [preferred, ...base.filter((m) => m !== preferred)];
+  }
+  return base;
+}
 
 async function generateWithFallback(
   ai: GoogleGenAI,
-  params: Omit<Parameters<GoogleGenAI["models"]["generateContent"]>[0], "model">
-) {
+  params: Omit<Parameters<GoogleGenAI["models"]["generateContent"]>[0], "model">,
+  preferredModel?: string
+): Promise<{
+  response: Awaited<ReturnType<GoogleGenAI["models"]["generateContent"]>>;
+  modelUsed: string;
+}> {
+  const candidates = buildModelOrder(preferredModel);
   let lastError: unknown;
-  for (const model of MODEL_CANDIDATES) {
+  for (const model of candidates) {
     try {
-      return await ai.models.generateContent({ ...params, model });
+      const response = await ai.models.generateContent({ ...params, model });
+      return { response, modelUsed: model };
     } catch (err) {
       lastError = err;
       const status =
@@ -56,8 +72,9 @@ interface Step2Result {
 async function runConstraintSynthesizer(
   ai: GoogleGenAI,
   briefText: string,
-  audio: AudioPayload | null
-): Promise<{ data: Step1Result; durationMs: number }> {
+  audio: AudioPayload | null,
+  preferredModel?: string
+): Promise<{ data: Step1Result; durationMs: number; modelUsed: string }> {
   const t0 = Date.now();
   const parts: Array<
     { text: string } | { inlineData: { data: string; mimeType: string } }
@@ -83,23 +100,27 @@ ${briefText.trim() || "(No written brief provided — rely on voice note.)"}`,
     });
   }
 
-  const response = await generateWithFallback(ai, {
-    contents: [{ role: "user", parts }],
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          voiceTranscript: { type: Type.STRING, nullable: true },
-          extractedRules: {
-            type: Type.ARRAY,
-            items: { type: Type.STRING },
+  const { response, modelUsed } = await generateWithFallback(
+    ai,
+    {
+      contents: [{ role: "user", parts }],
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            voiceTranscript: { type: Type.STRING, nullable: true },
+            extractedRules: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
           },
+          required: ["voiceTranscript", "extractedRules"],
         },
-        required: ["voiceTranscript", "extractedRules"],
       },
     },
-  });
+    preferredModel
+  );
 
   const parsed = JSON.parse(response.text || "{}") as Step1Result;
   return {
@@ -110,6 +131,7 @@ ${briefText.trim() || "(No written brief provided — rely on voice note.)"}`,
         : [],
     },
     durationMs: Date.now() - t0,
+    modelUsed,
   };
 }
 
@@ -143,8 +165,9 @@ async function runVisualFrameInspector(
   ai: GoogleGenAI,
   projectName: string,
   extractedRules: string[],
-  images: ImagePayload[]
-): Promise<{ data: Step2Result; durationMs: number }> {
+  images: ImagePayload[],
+  preferredModel?: string
+): Promise<{ data: Step2Result; durationMs: number; modelUsed: string }> {
   const t0 = Date.now();
   const assetListText = images
     .map((img, idx) => {
@@ -212,17 +235,19 @@ Score each asset 0-100. Use status "FAIL" for wrong offer dates/prices, missing 
     }
   }
 
-  const response = await generateWithFallback(ai, {
-    contents: [{ role: "user", parts }],
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          overallStatus: {
-            type: Type.STRING,
-            enum: ["PASS", "FLAG", "FAIL"],
-          },
+  const { response, modelUsed } = await generateWithFallback(
+    ai,
+    {
+      contents: [{ role: "user", parts }],
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            overallStatus: {
+              type: Type.STRING,
+              enum: ["PASS", "FLAG", "FAIL"],
+            },
           assetResults: {
             type: Type.ARRAY,
             items: {
@@ -277,7 +302,7 @@ Score each asset 0-100. Use status "FAIL" for wrong offer dates/prices, missing 
         required: ["overallStatus", "assetResults", "fixChecklist"],
       },
     },
-  });
+  }, preferredModel);
 
   const parsed = JSON.parse(response.text || "{}") as Step2Result;
   return {
@@ -287,6 +312,7 @@ Score each asset 0-100. Use status "FAIL" for wrong offer dates/prices, missing 
       fixChecklist: Array.isArray(parsed.fixChecklist) ? parsed.fixChecklist : [],
     },
     durationMs: Date.now() - t0,
+    modelUsed,
   };
 }
 
@@ -382,8 +408,9 @@ export async function runParallaxAgent(params: {
   briefText: string;
   images: ImagePayload[];
   audio: AudioPayload | null;
+  model?: string;
 }): Promise<Omit<ParallaxAuditResponse, "id" | "persistedToSupabase">> {
-  const { projectName, briefText, images, audio } = params;
+  const { projectName, briefText, images, audio, model } = params;
 
   if (!isGeminiConfigured()) {
     return buildSimulatedDemoResult(projectName, briefText, images, audio);
@@ -391,12 +418,13 @@ export async function runParallaxAgent(params: {
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
-  const step1 = await runConstraintSynthesizer(ai, briefText, audio);
+  const step1 = await runConstraintSynthesizer(ai, briefText, audio, model);
   const step2 = await runVisualFrameInspector(
     ai,
     projectName,
     step1.data.extractedRules,
-    images
+    images,
+    model
   );
 
   const agentTrace: AgentStep[] = [
@@ -407,20 +435,21 @@ export async function runParallaxAgent(params: {
       durationMs: step1.durationMs,
       summary: `Synthesized ${step1.data.extractedRules.length} QA rules${
         step1.data.voiceTranscript ? " with live voice transcript" : ""
-      }.`,
+      } via ${step1.modelUsed}.`,
     },
     {
       step: 2,
       agent: "Visual Frame Inspector (Multimodal QA)",
       status: "completed",
       durationMs: step2.durationMs,
-      summary: `Inspected ${images.length} creative(s) -> overall ${step2.data.overallStatus}.`,
+      summary: `Inspected ${images.length} creative(s) -> overall ${step2.data.overallStatus} via ${step2.modelUsed}.`,
     },
   ];
 
   return {
     createdAt: new Date().toISOString(),
     mode: "live-gemini",
+    modelUsed: step2.modelUsed,
     projectName,
     overallStatus: step2.data.overallStatus,
     voiceTranscript: step1.data.voiceTranscript,
