@@ -657,20 +657,40 @@ export default function ParallaxStudio() {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* LEFT PANE: INPUT */}
             <section className="space-y-6 py-7 lg:col-span-5 lg:border-r lg:border-[#E5E7EB] lg:pr-8">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold tracking-[-0.01em] text-[#111827]">
                   Input
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProjectName(SAMPLE_PROJECT_NAME);
-                    setBriefText(SAMPLE_BRIEF);
-                  }}
-                  className="text-sm font-medium text-[#2563EB] hover:underline"
-                >
-                  Reset sample brief
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProjectName("");
+                      setBriefText("");
+                      setImages([]);
+                      setSelectedPreviewIdx(0);
+                      setAudioPayload(null);
+                      setAudioUrl(null);
+                      setResult(null);
+                      setLoadedFromHistory(false);
+                      setErrorMsg(null);
+                    }}
+                    className="text-sm font-medium text-[#6B7280] transition-colors hover:text-[#B42318]"
+                  >
+                    Clear all
+                  </button>
+                  <span className="text-[#D1D5DB]">|</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProjectName(SAMPLE_PROJECT_NAME);
+                      setBriefText(SAMPLE_BRIEF);
+                    }}
+                    className="text-sm font-medium text-[#2563EB] hover:underline"
+                  >
+                    Reset sample
+                  </button>
+                </div>
               </div>
 
               {/* 1. Campaign Name */}
@@ -823,15 +843,28 @@ export default function ParallaxStudio() {
 
               {/* 3. Written Brief */}
               <div>
-                <label
-                  htmlFor="brief-input"
-                  className="block text-sm font-semibold text-[#111827]"
-                >
-                  Written Brief &amp; Compliance Rules
-                </label>
-                <p className="mt-0.5 text-[13px] text-[#6B7280]">
-                  Offer dates, required disclaimers, and layout constraints.
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <label
+                      htmlFor="brief-input"
+                      className="block text-sm font-semibold text-[#111827]"
+                    >
+                      Written Brief &amp; Compliance Rules
+                    </label>
+                    <p className="mt-0.5 text-[13px] text-[#6B7280]">
+                      Offer dates, required disclaimers, and layout constraints.
+                    </p>
+                  </div>
+                  {briefText && (
+                    <button
+                      type="button"
+                      onClick={() => setBriefText("")}
+                      className="shrink-0 text-[13px] font-medium text-[#6B7280] hover:text-[#B42318]"
+                    >
+                      Clear brief
+                    </button>
+                  )}
+                </div>
                 <textarea
                   id="brief-input"
                   rows={7}
