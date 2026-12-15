@@ -241,6 +241,7 @@ export default function ParallaxStudio() {
   const [result, setResult] = useState<ParallaxAuditResponse | null>(null);
   const [loadedFromHistory, setLoadedFromHistory] = useState(false);
   const [copiedChecklist, setCopiedChecklist] = useState(false);
+  const [splashPhase, setSplashPhase] = useState<"in" | "out" | "done">("in");
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -268,6 +269,19 @@ export default function ParallaxStudio() {
     } catch {
       // Ignore silent status fetch issues
     }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const id = setTimeout(() => setSplashPhase("done"), 0);
+      return () => clearTimeout(id);
+    }
+    const tOut = setTimeout(() => setSplashPhase("out"), 850);
+    const tDone = setTimeout(() => setSplashPhase("done"), 1180);
+    return () => {
+      clearTimeout(tOut);
+      clearTimeout(tDone);
+    };
   }, []);
 
   useEffect(() => {
@@ -667,6 +681,28 @@ export default function ParallaxStudio() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F5]">
+      {splashPhase !== "done" && (
+        <div
+          onClick={() => setSplashPhase("done")}
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0A0A0A] transition-opacity duration-300 ${
+            splashPhase === "out" ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+          aria-hidden="true"
+        >
+          <div className="flex flex-col items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/parallax-logo.svg"
+              alt="Parallax"
+              draggable={false}
+              className="animate-parallax-logo pointer-events-none h-11 w-auto select-none sm:h-12"
+            />
+            <div className="mt-4 h-[2px] w-44 overflow-hidden rounded-full bg-[#1A1A1A]">
+              <div className="animate-parallax-sweep h-full w-full bg-[#87CEFA]" />
+            </div>
+          </div>
+        </div>
+      )}
       {/* Single-Row Studio Top Bar */}
       <header className="sticky top-0 z-20 border-b border-[#2A2A2A] bg-[#0A0A0A]">
         <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-6">

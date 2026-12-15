@@ -46,3 +46,34 @@ body {
   background: #333333;
   border-radius: 3px;
 }
+
+@keyframes parallax-logo-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes parallax-line-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.animate-parallax-logo {
+  animation: parallax-logo-in 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-parallax-sweep {
+  transform-origin: left center;
+  animation: parallax-line-sweep 680ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
