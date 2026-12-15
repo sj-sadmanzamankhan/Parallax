@@ -228,6 +228,9 @@ export default function ParallaxStudio() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
+  const handleMediaFilesRef = useRef<(files: FileList | File[] | null) => void>(
+    () => {}
+  );
 
   const refreshStatusAndHistory = useCallback(async () => {
     try {
@@ -281,7 +284,36 @@ export default function ParallaxStudio() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxImage]);
 
-  const handleMediaFiles = async (fileList: FileList | null) => {
+  useEffect(() => {
+    if (activeTab !== "inspector") return;
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const pastedFiles: File[] = [];
+      for (const item of Array.from(items)) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) {
+            const ext = blob.type.split("/")[1] || "png";
+            const named = new File(
+              [blob],
+              `pasted-frame-${Date.now()}.${ext}`,
+              { type: blob.type }
+            );
+            pastedFiles.push(named);
+          }
+        }
+      }
+      if (pastedFiles.length > 0) {
+        e.preventDefault();
+        handleMediaFilesRef.current(pastedFiles);
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [activeTab]);
+
+  const handleMediaFiles = async (fileList: FileList | File[] | null) => {
     if (!fileList) return;
     setErrorMsg(null);
     let remaining = Math.max(0, 4 - images.length);
@@ -353,6 +385,10 @@ export default function ParallaxStudio() {
     }
     setImages((prev) => [...prev, ...parsed]);
   };
+
+  useEffect(() => {
+    handleMediaFilesRef.current = handleMediaFiles;
+  });
 
   const generateSampleTestFrame = async () => {
     setErrorMsg(null);
@@ -736,20 +772,21 @@ export default function ParallaxStudio() {
                 </div>
 
                 <div
+                  tabIndex={0}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.preventDefault();
                     handleMediaFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-2.5 flex cursor-pointer items-center gap-3.5 rounded-lg border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-4 transition-colors hover:border-[#111827] hover:bg-[#F3F4F6]"
+                  className="mt-2.5 flex cursor-pointer items-center gap-3.5 rounded-lg border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-4 transition-colors hover:border-[#111827] hover:bg-[#F3F4F6] focus:border-[#111827] focus:outline-none"
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]">
                     <ImagePlus className="h-5 w-5 text-[#4B5563]" />
                   </div>
                   <div>
                     <p className="text-sm font-medium text-[#111827]">
-                      Click to upload or drag and drop images or videos
+                      Click to upload, drag &amp; drop, or paste (Ctrl+V)
                     </p>
                     <p className="text-[13px] text-[#6B7280]">
                       Images (PNG/JPG/WEBP) or Video (MP4/WEBM · 10-frame filmstrip if &gt; 3 MB)
