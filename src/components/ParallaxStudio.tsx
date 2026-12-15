@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ClipboardCopy,
   Database,
+  Download,
   FileAudio,
   FilePlus2,
   History,
@@ -232,6 +233,7 @@ export default function ParallaxStudio() {
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
+  const [audioSpeed, setAudioSpeed] = useState<1 | 1.5 | 2>(1);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
 
@@ -1128,6 +1130,33 @@ export default function ParallaxStudio() {
                           audioDuration || audioPayload?.durationSec || 0
                         )}
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next: 1 | 1.5 | 2 =
+                            audioSpeed === 1 ? 1.5 : audioSpeed === 1.5 ? 2 : 1;
+                          setAudioSpeed(next);
+                          if (audioElRef.current) {
+                            audioElRef.current.playbackRate = next;
+                          }
+                        }}
+                        className="rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#475569] transition-colors hover:bg-[#E2E8F0] hover:text-[#0F172A]"
+                        title="Playback speed"
+                      >
+                        {audioSpeed}x
+                      </button>
+
+                      <a
+                        href={audioUrl}
+                        download={`voice-override.${
+                          audioPayload?.mimeType.includes("mp4") ? "m4a" : "webm"
+                        }`}
+                        className="rounded-md p-1 text-[#64748B] transition-colors hover:bg-[#E2E8F0] hover:text-[#0F172A]"
+                        title="Download voice note"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </a>
 
                       <button
                         type="button"
