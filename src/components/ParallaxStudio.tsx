@@ -298,15 +298,6 @@ export default function ParallaxStudio() {
   }, []);
 
   useEffect(() => {
-    if (activeTab !== "inspector") return;
-    const el = briefTextareaRef.current;
-    if (!el) return;
-    if (el.scrollHeight > el.clientHeight) {
-      el.style.height = `${Math.min(el.scrollHeight, 440)}px`;
-    }
-  }, [briefText, activeTab]);
-
-  useEffect(() => {
     if (!modelMenuOpen) return;
     const onPointerDown = (e: MouseEvent) => {
       if (
@@ -1001,7 +992,7 @@ export default function ParallaxStudio() {
                   value={briefText}
                   onChange={(e) => setBriefText(e.target.value)}
                   placeholder="Paste client feedback, offer dates, required disclaimers, or visual rules..."
-                  className="mt-2.5 min-h-[120px] w-full resize-y overflow-y-auto rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#2563EB]/15 focus:outline-none"
+                  className="mt-2.5 min-h-[120px] max-h-[360px] w-full resize-y overflow-y-auto rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors [field-sizing:content] focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#2563EB]/15 focus:outline-none"
                 />
               </div>
 
