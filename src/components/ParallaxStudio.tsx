@@ -652,7 +652,7 @@ export default function ParallaxStudio() {
     images[selectedPreviewIdx] ?? images[0] ?? null;
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#111827]">
+    <div className="min-h-screen bg-[#F4F5F7] text-[#0F172A]">
       {/* Single-Row Studio Top Bar */}
       <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#FFFFFF]">
         <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-6">
@@ -758,13 +758,13 @@ export default function ParallaxStudio() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] px-6">
+      <main className="mx-auto max-w-[1400px]">
         {activeTab === "inspector" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12">
+          <div className="grid min-h-[calc(100vh-57px)] grid-cols-1 lg:grid-cols-12">
             {/* LEFT PANE: INPUT */}
-            <section className="space-y-4 py-5 lg:col-span-5 lg:border-r lg:border-[#E5E7EB] lg:pr-7">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold tracking-[-0.01em] text-[#111827]">
+            <section className="space-y-4 bg-[#FFFFFF] px-6 py-5 lg:col-span-5 lg:border-r lg:border-[#E5E7EB]">
+              <div className="flex items-center justify-between gap-3 border-b border-[#F1F5F9] pb-3">
+                <h2 className="text-sm font-semibold tracking-[-0.01em] text-[#0F172A]">
                   Campaign &amp; Inputs
                 </h2>
                 <div className="flex items-center gap-3">
@@ -813,7 +813,7 @@ export default function ParallaxStudio() {
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="e.g. CollabAI Black Friday Sale"
-                  className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#111827] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
                 />
               </div>
 
@@ -967,7 +967,7 @@ export default function ParallaxStudio() {
                   value={briefText}
                   onChange={(e) => setBriefText(e.target.value)}
                   placeholder="Paste client feedback, offer dates, required disclaimers, or visual rules..."
-                  className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] p-3 text-sm leading-relaxed text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#111827] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
                 />
               </div>
 
@@ -1070,9 +1070,9 @@ export default function ParallaxStudio() {
             </section>
 
             {/* RIGHT PANE: OUTPUT */}
-            <section className="py-5 lg:col-span-7 lg:pl-7">
+            <section className="px-6 py-5 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold tracking-[-0.01em] text-[#111827]">
+                <h2 className="text-sm font-semibold tracking-[-0.01em] text-[#0F172A]">
                   Inspection Report
                 </h2>
 
@@ -1180,38 +1180,38 @@ export default function ParallaxStudio() {
               )}
 
               {!result && !activePreviewImage && (
-                <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-8">
-                  <h3 className="text-base font-semibold text-[#111827]">
+                <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                  <h3 className="text-base font-semibold text-[#0F172A]">
                     No creative loaded yet
                   </h3>
-                  <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[#4B5563]">
+                  <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[#475569]">
                     Upload 1–4 exported ad frames on the left (or click{" "}
-                    <strong className="font-semibold text-[#111827]">
-                      Load sample frame
+                    <strong className="font-semibold text-[#0F172A]">
+                      Load sample
                     </strong>
                     ), review your brief, and click{" "}
-                    <strong className="font-semibold text-[#111827]">
+                    <strong className="font-semibold text-[#0F172A]">
                       Run QA Audit
                     </strong>
                     .
                   </p>
 
                   <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] p-4">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
+                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
                         <AudioLines className="h-4 w-4 text-[#2563EB]" />
                         Step 1 · Constraint Synthesizer
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                         Transcribes spoken mic notes and prioritizes voice overrides over written brief rules.
                       </p>
                     </div>
-                    <div className="rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] p-4">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
+                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
                         <Layers className="h-4 w-4 text-[#2563EB]" />
                         Step 2 · Visual Frame QA
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                         Inspects every frame for copy/date errors, missing disclaimers, overlap, crops, and contrast.
                       </p>
                     </div>
@@ -1220,14 +1220,14 @@ export default function ParallaxStudio() {
               )}
 
               {result && outputTab === "report" && (
-                <div className="mt-5 space-y-6">
+                <div className="mt-4 space-y-5">
                   {loadedFromHistory && (
-                    <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 text-[13px] text-[#4B5563]">
+                    <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-2.5 text-[13px] text-[#475569]">
                       Loaded from Audit History — original media files are not stored in Supabase.
                     </div>
                   )}
                   {/* Overall Verdict Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-5 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-5 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span
@@ -1434,7 +1434,7 @@ export default function ParallaxStudio() {
         )}
 
         {activeTab === "history" && (
-          <div className="py-7">
+          <div className="px-6 py-7">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <History className="h-5 w-5 text-[#4B5563]" />
@@ -1481,7 +1481,7 @@ export default function ParallaxStudio() {
                 No audits saved yet. Run your first inspection in the Playground tab.
               </p>
             ) : (
-              <div className="divide-y divide-[#E5E7EB] rounded-xl border border-[#E5E7EB]">
+              <div className="divide-y divide-[#E5E7EB] rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                 {history.map((rec) => (
                   <button
                     key={rec.id}
@@ -1515,7 +1515,7 @@ export default function ParallaxStudio() {
         )}
 
         {activeTab === "architecture" && (
-          <div className="py-7">
+          <div className="px-6 py-7">
             <div className="mb-6">
               <p className="text-sm font-medium text-[#2563EB]">
                 Domain #9 · Multimodal &amp; Real-Time AI Systems
@@ -1550,7 +1550,7 @@ export default function ParallaxStudio() {
               ].map((node) => (
                 <div
                   key={node.title}
-                  className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-5"
+                  className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
                 >
                   <p className="text-sm font-semibold text-[#111827]">
                     {node.title}
