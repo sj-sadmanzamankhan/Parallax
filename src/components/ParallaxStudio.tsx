@@ -8,6 +8,7 @@ import {
   AudioLines,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardCopy,
   Database,
   FileAudio,
@@ -208,6 +209,8 @@ export default function ParallaxStudio() {
   const [supabaseConfigured, setSupabaseConfigured] = useState<boolean>(false);
   const [selectedModel, setSelectedModel] =
     useState<GeminiModelId>("gemini-4-hydrogen");
+  const [modelMenuOpen, setModelMenuOpen] = useState(false);
+  const modelMenuRef = useRef<HTMLDivElement | null>(null);
   const [history, setHistory] = useState<SavedAuditRecord[]>([]);
 
   const [projectName, setProjectName] = useState(SAMPLE_PROJECT_NAME);
@@ -278,6 +281,27 @@ export default function ParallaxStudio() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!modelMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        modelMenuRef.current &&
+        !modelMenuRef.current.contains(e.target as Node)
+      ) {
+        setModelMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModelMenuOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [modelMenuOpen]);
 
   useEffect(() => {
     if (!lightboxImage) return;
@@ -667,30 +691,64 @@ export default function ParallaxStudio() {
           </div>
 
           <div className="hidden items-center gap-3 text-[13px] text-[#6B7280] sm:flex">
-            <label htmlFor="model-select" className="sr-only">
-              Gemini Model
-            </label>
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1">
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  geminiConfigured ? "bg-[#12B76A]" : "bg-[#F79009]"
-                }`}
-              />
-              <select
-                id="model-select"
-                value={selectedModel}
-                onChange={(e) =>
-                  setSelectedModel(e.target.value as GeminiModelId)
-                }
+            <div ref={modelMenuRef} className="relative">
+              <button
+                type="button"
                 disabled={!geminiConfigured}
-                className="cursor-pointer bg-transparent text-[13px] font-medium text-[#111827] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={() => setModelMenuOpen((o) => !o)}
+                aria-haspopup="listbox"
+                aria-expanded={modelMenuOpen}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-1.5 text-[13px] font-medium text-[#111827] transition-colors hover:border-[#D1D5DB] hover:bg-[#F3F4F6] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {GEMINI_MODEL_OPTIONS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${
+                    geminiConfigured ? "bg-[#12B76A]" : "bg-[#F79009]"
+                  }`}
+                />
+                <span>
+                  {GEMINI_MODEL_OPTIONS.find((m) => m.id === selectedModel)
+                    ?.label ?? "Gemini 4 Hydrogen"}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-[#6B7280] transition-transform duration-150 ${
+                    modelMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {modelMenuOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Select Gemini model"
+                  className="absolute right-0 z-30 mt-1.5 w-64 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-1.5 shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
+                >
+                  {GEMINI_MODEL_OPTIONS.map((m) => {
+                    const active = m.id === selectedModel;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          setSelectedModel(m.id);
+                          setModelMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] transition-colors ${
+                          active
+                            ? "bg-[#F3F4F6] font-semibold text-[#111827]"
+                            : "font-medium text-[#374151] hover:bg-[#F9FAFB] hover:text-[#111827]"
+                        }`}
+                      >
+                        <span>{m.label}</span>
+                        {active && (
+                          <Check className="h-3.5 w-3.5 text-[#2563EB]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             <span className="inline-flex items-center gap-1.5">
               <Database className="h-3.5 w-3.5" />
