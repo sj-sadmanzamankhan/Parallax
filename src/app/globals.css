@@ -1,27 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f7f8fa;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f9fafb;
-  --bg-hover: #f2f4f7;
-  --border-hairline: #e4e7ec;
-  --border-strong: #d0d5dd;
-  --text-primary: #101828;
-  --text-secondary: #475467;
-  --text-muted: #667085;
-  --accent-primary: #101828;
-  --accent-blue: #2563eb;
-  --accent-record: #dc2626;
-  --status-pass-fg: #067647;
-  --status-pass-bg: #ecfdf3;
-  --status-pass-border: #abefc6;
-  --status-flag-fg: #b54708;
-  --status-flag-bg: #fffaeb;
-  --status-flag-border: #fedf89;
-  --status-fail-fg: #b42318;
-  --status-fail-bg: #fef3f2;
-  --status-fail-border: #fecdca;
+  --bg-canvas: #0b0f17;
+  --bg-surface: #151d2c;
+  --bg-subtle: #0f1521;
+  --bg-hover: #1e293b;
+  --border-hairline: #263244;
+  --border-strong: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-sky: #38bdf8;
+  --accent-sky-solid: #0ea5e9;
 }
 
 @theme inline {
@@ -33,6 +23,7 @@
 
 html {
   scrollbar-gutter: stable;
+  color-scheme: dark;
 }
 
 body {
@@ -50,6 +41,6 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d0d5dd;
+  background: #334155;
   border-radius: 3px;
 }

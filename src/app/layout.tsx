@@ -28,9 +28,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${ibmPlexMono.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans selection:bg-[#2563EB]/15 selection:text-[#101828]">
+      <body className="min-h-full bg-[#0B0F17] text-[#F1F5F9] font-sans selection:bg-[#38BDF8]/25 selection:text-[#F1F5F9]">
         {children}
       </body>
     </html>
