@@ -18,6 +18,7 @@ import {
   Layers,
   Maximize2,
   Mic,
+  Pause,
   Play,
   Square,
   Trash2,
@@ -74,6 +75,13 @@ function severityTokens(severity: AuditSeverity) {
 }
 
 const MAX_DIRECT_VIDEO_BYTES = 3 * 1024 * 1024; // 3 MB keeps total payload under Vercel 4.5 MB limit
+
+function formatAudioTime(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
 
 function readImageDimensions(
   dataUrl: string
@@ -221,6 +229,9 @@ export default function ParallaxStudio() {
 
   const [audioPayload, setAudioPayload] = useState<AudioPayload | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
 
@@ -232,6 +243,7 @@ export default function ParallaxStudio() {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
@@ -1020,18 +1032,105 @@ export default function ParallaxStudio() {
                   )}
 
                   {audioUrl && (
-                    <div className="flex flex-1 items-center gap-2">
-                      <audio controls src={audioUrl} className="h-9 flex-1" />
+                    <div className="flex flex-1 items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5">
+                      <audio
+                        ref={audioElRef}
+                        src={audioUrl}
+                        onLoadedMetadata={(e) => {
+                          const d = e.currentTarget.duration;
+                          if (Number.isFinite(d) && d > 0) {
+                            setAudioDuration(d);
+                          } else if (audioPayload?.durationSec) {
+                            setAudioDuration(audioPayload.durationSec);
+                          }
+                        }}
+                        onTimeUpdate={(e) =>
+                          setAudioTime(e.currentTarget.currentTime)
+                        }
+                        onEnded={() => {
+                          setIsAudioPlaying(false);
+                          setAudioTime(0);
+                        }}
+                        className="hidden"
+                      />
                       <button
                         type="button"
                         onClick={() => {
+                          const el = audioElRef.current;
+                          if (!el) return;
+                          if (isAudioPlaying) {
+                            el.pause();
+                            setIsAudioPlaying(false);
+                          } else {
+                            el.play();
+                            setIsAudioPlaying(true);
+                          }
+                        }}
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#111827] text-white transition-colors hover:bg-[#1F2937]"
+                        title={isAudioPlaying ? "Pause voice note" : "Play voice note"}
+                      >
+                        {isAudioPlaying ? (
+                          <Pause className="h-3.5 w-3.5 fill-current" />
+                        ) : (
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                        )}
+                      </button>
+
+                      <div
+                        onClick={(e) => {
+                          const el = audioElRef.current;
+                          const dur = audioDuration || audioPayload?.durationSec || 0;
+                          if (!el || dur <= 0) return;
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const pct = Math.min(
+                            1,
+                            Math.max(0, (e.clientX - rect.left) / rect.width)
+                          );
+                          el.currentTime = pct * dur;
+                          setAudioTime(el.currentTime);
+                        }}
+                        className="relative h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-[#E2E8F0]"
+                      >
+                        <div
+                          className="h-full rounded-full bg-[#2563EB] transition-[width] duration-75"
+                          style={{
+                            width: `${
+                              (audioDuration || audioPayload?.durationSec || 0) > 0
+                                ? Math.min(
+                                    100,
+                                    (audioTime /
+                                      (audioDuration ||
+                                        audioPayload?.durationSec ||
+                                        1)) *
+                                      100
+                                  )
+                                : 0
+                            }%`,
+                          }}
+                        />
+                      </div>
+
+                      <span className="shrink-0 text-xs font-medium tabular-nums text-[#475569]">
+                        {formatAudioTime(audioTime)} /{" "}
+                        {formatAudioTime(
+                          audioDuration || audioPayload?.durationSec || 0
+                        )}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          audioElRef.current?.pause();
+                          setIsAudioPlaying(false);
+                          setAudioTime(0);
+                          setAudioDuration(0);
                           setAudioPayload(null);
                           setAudioUrl(null);
                         }}
-                        className="rounded-md p-2 text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#B42318]"
+                        className="rounded-md p-1 text-[#64748B] transition-colors hover:bg-[#FEF2F2] hover:text-[#B42318]"
                         title="Clear audio"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   )}
