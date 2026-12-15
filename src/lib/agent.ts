@@ -173,6 +173,7 @@ Be honest, specific, and visual—check exact offer numbers/dates, legal disclai
 CRITICAL VIDEO / REEL RULE:
 - When an asset is marked [VIDEO] or [VIDEO FILMSTRIP], all timestamped frames belong to ONE continuous animated reel/video—do NOT treat individual timestamps as separate static designs.
 - Do NOT flag early or mid-animation frames for missing copy, logos, or legal disclaimers if those elements animate in cleanly later in the timeline or on the end-card. Only flag a missing element on a video if it never appears cleanly across the reel/end-card.
+- Do NOT flag intentional kinetic/stylized typography animations or logos naturally transitioning out between reel scenes unless text becomes unreadable.
 - Note exact timestamps (e.g., "at 12.4s") when reporting video-specific defects like mid-transition overlap, illegible fast cuts, or missing end-card disclaimers.
 
 Project: ${projectName}
