@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
-  Aperture,
   ArrowUpRight,
   AudioLines,
   Check,
@@ -673,9 +672,12 @@ export default function ParallaxStudio() {
         <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#87CEFA] text-[#0A0A0A] shadow-[0_1px_2px_rgba(14,165,233,0.35)]">
-                <Aperture className="h-4 w-4" />
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/parallax-logo.png"
+                alt="Parallax logo"
+                className="h-7 w-7 rounded-md object-contain"
+              />
               <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#F5F5F5]">
                 Parallax
               </span>
