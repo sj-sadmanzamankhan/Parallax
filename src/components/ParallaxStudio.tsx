@@ -667,16 +667,16 @@ export default function ParallaxStudio() {
     images[selectedPreviewIdx] ?? images[0] ?? null;
 
   return (
-    <div className="min-h-screen bg-[#E9EDF2] text-[#0F172A]">
+    <div className="min-h-screen bg-[#EDF0F7] text-[#0F172A]">
       {/* Single-Row Studio Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#CBD5E1] bg-[#FFFFFF]">
+      <header className="sticky top-0 z-20 border-t-2 border-t-[#4F46E5] border-b border-[#CBD5E1] bg-[#FFFFFF]">
         <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#111827] text-white">
+              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4F46E5] text-white shadow-[0_1px_2px_rgba(79,70,229,0.3)]">
                 <Aperture className="h-4 w-4" />
               </div>
-              <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#111827]">
+              <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#0F172A]">
                 Parallax
               </span>
             </div>
@@ -695,8 +695,8 @@ export default function ParallaxStudio() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                     activeTab === tab.id
-                      ? "bg-[#F3F4F6] text-[#111827]"
-                      : "text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#111827]"
+                      ? "bg-[#EEF2FF] text-[#4338CA]"
+                      : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
                   }`}
                 >
                   {tab.label}
@@ -757,7 +757,7 @@ export default function ParallaxStudio() {
                       >
                         <span>{m.label}</span>
                         {active && (
-                          <Check className="h-3.5 w-3.5 text-[#2563EB]" />
+                          <Check className="h-3.5 w-3.5 text-[#4F46E5]" />
                         )}
                       </button>
                     );
@@ -777,9 +777,9 @@ export default function ParallaxStudio() {
         {activeTab === "inspector" && (
           <div className="grid min-h-[calc(100vh-57px)] grid-cols-1 lg:grid-cols-12">
             {/* LEFT PANE: INPUT */}
-            <section className="space-y-3.5 bg-[#F1F5F9] px-5 py-5 lg:col-span-5 lg:border-r lg:border-[#CBD5E1]">
+            <section className="space-y-3.5 bg-[#F5F7FB] px-5 py-5 lg:col-span-5 lg:border-r lg:border-[#CBD5E1]">
               <div className="flex items-center justify-between gap-3 pb-1">
-                <h2 className="text-xs font-bold tracking-[0.06em] text-[#475569] uppercase">
+                <h2 className="text-xs font-bold tracking-[0.06em] text-[#4338CA] uppercase">
                   Campaign &amp; Inputs
                 </h2>
                 <div className="flex items-center gap-3">
@@ -807,7 +807,7 @@ export default function ParallaxStudio() {
                       setProjectName(SAMPLE_PROJECT_NAME);
                       setBriefText(SAMPLE_BRIEF);
                     }}
-                    className="text-[13px] font-medium text-[#2563EB] hover:underline"
+                    className="text-[13px] font-medium text-[#4F46E5] hover:underline"
                   >
                     Reset sample
                   </button>
@@ -820,7 +820,7 @@ export default function ParallaxStudio() {
                   htmlFor="project-name"
                   className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"
                 >
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E2E8F0] text-[11px] font-bold text-[#334155]">
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#C7D2FE] bg-[#EEF2FF] text-[11px] font-bold text-[#4338CA]">
                     1
                   </span>
                   Campaign Name
@@ -831,7 +831,7 @@ export default function ParallaxStudio() {
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="e.g. CollabAI Black Friday Sale"
-                  className="mt-2.5 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#2563EB]/15 focus:outline-none"
+                  className="mt-2.5 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#4F46E5] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#4F46E5]/15 focus:outline-none"
                 />
               </div>
 
@@ -839,7 +839,7 @@ export default function ParallaxStudio() {
               <div className="rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 <div className="flex items-center justify-between gap-2">
                   <label className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E2E8F0] text-[11px] font-bold text-[#334155]">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#C7D2FE] bg-[#EEF2FF] text-[11px] font-bold text-[#4338CA]">
                       2
                     </span>
                     Assets ({images.length}/4)
@@ -847,7 +847,7 @@ export default function ParallaxStudio() {
                   <button
                     type="button"
                     onClick={generateSampleTestFrame}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#C7D2FE] bg-[#EEF2FF]/60 px-2.5 py-1 text-xs font-medium text-[#4338CA] transition-colors hover:bg-[#EEF2FF]"
                   >
                     <FilePlus2 className="h-3.5 w-3.5" />
                     Load sample
@@ -862,11 +862,13 @@ export default function ParallaxStudio() {
                     handleMediaFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`mt-2.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#94A3B8] bg-[#F8FAFC] px-3.5 transition-colors hover:border-[#111827] hover:bg-[#F1F5F9] focus:border-[#111827] focus:outline-none ${
+                  className={`mt-2.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#A5B4FC] bg-[#F8FAFC] px-3.5 transition-colors hover:border-[#4F46E5] hover:bg-[#EEF2FF]/40 focus:border-[#4F46E5] focus:outline-none ${
                     images.length > 0 ? "py-2.5" : "py-4"
                   }`}
                 >
-                  <ImagePlus className="h-4 w-4 shrink-0 text-[#4B5563]" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#C7D2FE] bg-[#EEF2FF] text-[#4F46E5]">
+                    <ImagePlus className="h-4 w-4" />
+                  </div>
                   <div className="min-w-0">
                     <p className="text-[13px] font-medium text-[#111827]">
                       Upload, drop, or paste (Ctrl+V)
@@ -970,7 +972,7 @@ export default function ParallaxStudio() {
                     htmlFor="brief-input"
                     className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"
                   >
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E2E8F0] text-[11px] font-bold text-[#334155]">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#C7D2FE] bg-[#EEF2FF] text-[11px] font-bold text-[#4338CA]">
                       3
                     </span>
                     Brief &amp; Compliance Rules
@@ -992,7 +994,7 @@ export default function ParallaxStudio() {
                   value={briefText}
                   onChange={(e) => setBriefText(e.target.value)}
                   placeholder="Paste client feedback, offer dates, required disclaimers, or visual rules..."
-                  className="mt-2.5 min-h-[120px] w-full resize-y overflow-y-auto rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors [field-sizing:content] focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#2563EB]/15 focus:outline-none"
+                  className="mt-2.5 min-h-[120px] w-full resize-y overflow-y-auto rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors [field-sizing:content] focus:border-[#4F46E5] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#4F46E5]/15 focus:outline-none"
                 />
               </div>
 
@@ -1000,7 +1002,7 @@ export default function ParallaxStudio() {
               <div className="rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#DBEAFE] text-[11px] font-bold text-[#1D4ED8]">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#C7D2FE] bg-[#EEF2FF] text-[11px] font-bold text-[#4338CA]">
                       4
                     </span>
                     Voice Override
@@ -1030,9 +1032,9 @@ export default function ParallaxStudio() {
                     <button
                       type="button"
                       onClick={startRecording}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 py-2 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#F9FAFB]"
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-[13px] font-medium text-[#0F172A] transition-colors hover:border-[#A5B4FC] hover:bg-[#EEF2FF]/60"
                     >
-                      <Mic className="h-3.5 w-3.5 text-[#2563EB]" />
+                      <Mic className="h-3.5 w-3.5 text-[#4F46E5]" />
                       Record voice note
                     </button>
                   ) : (
@@ -1082,7 +1084,7 @@ export default function ParallaxStudio() {
                             setIsAudioPlaying(true);
                           }
                         }}
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#111827] text-white transition-colors hover:bg-[#1F2937]"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#4F46E5] text-white transition-colors hover:bg-[#4338CA]"
                         title={isAudioPlaying ? "Pause voice note" : "Play voice note"}
                       >
                         {isAudioPlaying ? (
@@ -1108,7 +1110,7 @@ export default function ParallaxStudio() {
                         className="relative h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-[#E2E8F0]"
                       >
                         <div
-                          className="h-full rounded-full bg-[#2563EB] transition-[width] duration-75"
+                          className="h-full rounded-full bg-[#4F46E5] transition-[width] duration-75"
                           style={{
                             width: `${
                               (audioDuration || audioPayload?.durationSec || 0) > 0
@@ -1203,7 +1205,7 @@ export default function ParallaxStudio() {
                   type="button"
                   disabled={isRunning}
                   onClick={runAudit}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#111827] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1F2937] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-5 py-3 text-sm font-semibold text-white shadow-[0_1px_3px_rgba(79,70,229,0.35)] transition-colors hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   {isRunning ? "Running QA Audit..." : "Run QA Audit"}
@@ -1214,7 +1216,7 @@ export default function ParallaxStudio() {
             {/* RIGHT PANE: OUTPUT */}
             <section className="px-6 py-5 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xs font-bold tracking-[0.06em] text-[#475569] uppercase">
+                <h2 className="text-xs font-bold tracking-[0.06em] text-[#4338CA] uppercase">
                   Inspection Report
                 </h2>
 
@@ -1341,7 +1343,7 @@ export default function ParallaxStudio() {
                   <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                       <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                        <AudioLines className="h-4 w-4 text-[#2563EB]" />
+                        <AudioLines className="h-4 w-4 text-[#4F46E5]" />
                         Step 1 · Constraint Synthesizer
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
@@ -1350,7 +1352,7 @@ export default function ParallaxStudio() {
                     </div>
                     <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                       <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                        <Layers className="h-4 w-4 text-[#2563EB]" />
+                        <Layers className="h-4 w-4 text-[#4F46E5]" />
                         Step 2 · Visual Frame QA
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
