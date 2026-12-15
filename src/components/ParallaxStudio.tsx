@@ -840,7 +840,7 @@ export default function ParallaxStudio() {
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="e.g. CollabAI Black Friday Sale"
-                  className="mt-2.5 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
+                  className="mt-2.5 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#2563EB]/15 focus:outline-none"
                 />
               </div>
 
@@ -1001,7 +1001,7 @@ export default function ParallaxStudio() {
                   value={briefText}
                   onChange={(e) => setBriefText(e.target.value)}
                   placeholder="Paste client feedback, offer dates, required disclaimers, or visual rules..."
-                  className="mt-2.5 min-h-[120px] w-full resize-y overflow-y-auto rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
+                  className="mt-2.5 min-h-[120px] w-full resize-y overflow-y-auto rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:ring-[3px] focus:ring-[#2563EB]/15 focus:outline-none"
                 />
               </div>
 
