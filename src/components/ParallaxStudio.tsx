@@ -664,9 +664,9 @@ export default function ParallaxStudio() {
     images[selectedPreviewIdx] ?? images[0] ?? null;
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-[#0F172A]">
+    <div className="min-h-screen bg-[#E9EDF2] text-[#0F172A]">
       {/* Single-Row Studio Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#FFFFFF]">
+      <header className="sticky top-0 z-20 border-b border-[#CBD5E1] bg-[#FFFFFF]">
         <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2.5">
@@ -774,9 +774,9 @@ export default function ParallaxStudio() {
         {activeTab === "inspector" && (
           <div className="grid min-h-[calc(100vh-57px)] grid-cols-1 lg:grid-cols-12">
             {/* LEFT PANE: INPUT */}
-            <section className="space-y-4 bg-[#FFFFFF] px-6 py-5 lg:col-span-5 lg:border-r lg:border-[#E5E7EB]">
-              <div className="flex items-center justify-between gap-3 border-b border-[#F1F5F9] pb-3">
-                <h2 className="text-sm font-semibold tracking-[-0.01em] text-[#0F172A]">
+            <section className="space-y-3.5 bg-[#F1F5F9] px-5 py-5 lg:col-span-5 lg:border-r lg:border-[#CBD5E1]">
+              <div className="flex items-center justify-between gap-3 pb-1">
+                <h2 className="text-xs font-bold tracking-[0.06em] text-[#475569] uppercase">
                   Campaign &amp; Inputs
                 </h2>
                 <div className="flex items-center gap-3">
@@ -793,18 +793,18 @@ export default function ParallaxStudio() {
                       setLoadedFromHistory(false);
                       setErrorMsg(null);
                     }}
-                    className="text-sm font-medium text-[#6B7280] transition-colors hover:text-[#B42318]"
+                    className="text-[13px] font-medium text-[#64748B] transition-colors hover:text-[#B42318]"
                   >
                     Clear all
                   </button>
-                  <span className="text-[#D1D5DB]">|</span>
+                  <span className="text-[#CBD5E1]">|</span>
                   <button
                     type="button"
                     onClick={() => {
                       setProjectName(SAMPLE_PROJECT_NAME);
                       setBriefText(SAMPLE_BRIEF);
                     }}
-                    className="text-sm font-medium text-[#2563EB] hover:underline"
+                    className="text-[13px] font-medium text-[#2563EB] hover:underline"
                   >
                     Reset sample
                   </button>
@@ -812,11 +812,14 @@ export default function ParallaxStudio() {
               </div>
 
               {/* 1. Campaign Name */}
-              <div>
+              <div className="rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 <label
                   htmlFor="project-name"
-                  className="block text-[13px] font-medium text-[#374151]"
+                  className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"
                 >
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E2E8F0] text-[11px] font-bold text-[#334155]">
+                    1
+                  </span>
                   Campaign Name
                 </label>
                 <input
@@ -825,20 +828,23 @@ export default function ParallaxStudio() {
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="e.g. CollabAI Black Friday Sale"
-                  className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
+                  className="mt-2.5 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
                 />
               </div>
 
               {/* 2. Exported Creative Assets */}
-              <div>
+              <div className="rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="block text-[13px] font-medium text-[#374151]">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E2E8F0] text-[11px] font-bold text-[#334155]">
+                      2
+                    </span>
                     Assets ({images.length}/4)
                   </label>
                   <button
                     type="button"
                     onClick={generateSampleTestFrame}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-xs font-medium text-[#374151] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                   >
                     <FilePlus2 className="h-3.5 w-3.5" />
                     Load sample
@@ -853,7 +859,7 @@ export default function ParallaxStudio() {
                     handleMediaFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`mt-1.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-3.5 transition-colors hover:border-[#111827] hover:bg-[#F3F4F6] focus:border-[#111827] focus:outline-none ${
+                  className={`mt-2.5 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#94A3B8] bg-[#F8FAFC] px-3.5 transition-colors hover:border-[#111827] hover:bg-[#F1F5F9] focus:border-[#111827] focus:outline-none ${
                     images.length > 0 ? "py-2.5" : "py-4"
                   }`}
                 >
@@ -955,19 +961,22 @@ export default function ParallaxStudio() {
               </div>
 
               {/* 3. Written Brief */}
-              <div>
+              <div className="rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="brief-input"
-                    className="block text-[13px] font-medium text-[#374151]"
+                    className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"
                   >
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E2E8F0] text-[11px] font-bold text-[#334155]">
+                      3
+                    </span>
                     Brief &amp; Compliance Rules
                   </label>
                   {briefText && (
                     <button
                       type="button"
                       onClick={() => setBriefText("")}
-                      className="shrink-0 text-xs font-medium text-[#6B7280] hover:text-[#B42318]"
+                      className="shrink-0 text-xs font-medium text-[#64748B] hover:text-[#B42318]"
                     >
                       Clear brief
                     </button>
@@ -979,16 +988,19 @@ export default function ParallaxStudio() {
                   value={briefText}
                   onChange={(e) => setBriefText(e.target.value)}
                   placeholder="Paste client feedback, offer dates, required disclaimers, or visual rules..."
-                  className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
+                  className="mt-2.5 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#111827] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#111827]/10 focus:outline-none"
                 />
               </div>
 
               {/* 4. Live Voice Override */}
-              <div className="border-t border-[#E5E7EB] pt-3.5">
+              <div className="rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium text-[#374151]">
-                    Voice Override{" "}
-                    <span className="font-normal text-[#6B7280]">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#DBEAFE] text-[11px] font-bold text-[#1D4ED8]">
+                      4
+                    </span>
+                    Voice Override
+                    <span className="text-xs font-normal text-[#64748B]">
                       (supersedes brief)
                     </span>
                   </span>
@@ -1171,7 +1183,7 @@ export default function ParallaxStudio() {
             {/* RIGHT PANE: OUTPUT */}
             <section className="px-6 py-5 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold tracking-[-0.01em] text-[#0F172A]">
+                <h2 className="text-xs font-bold tracking-[0.06em] text-[#475569] uppercase">
                   Inspection Report
                 </h2>
 
